@@ -17,7 +17,9 @@ Note: We wrote these answers without help from AI.
 
 ### Why is the residual connection useful?
 
-Because it helps prevent the issue of vanishing gradients in models with lots of layers (e.g. modern architectures used in computer vision tasks, or Transformer-based architectures). They're an extra addition that can be helpful in improving training performance. On top of that, they can help to improve performance as well 
+Because it helps prevent the issue of vanishing gradients in models with lots of layers (e.g. modern architectures used in computer vision tasks, or Transformer-based architectures). They're an extra addition that can be helpful in improving training performance.
+
+On top of that, they can help to improve performance as well by having some of the original input bypass the transformations that layers perform, i.e. sometimes we might want to retain some of the original "signal" that was in the layer's input.
 
 ### How does the performance of ResNet change as you increase the number of layers?
 
