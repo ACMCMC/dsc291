@@ -9,7 +9,9 @@ Suraj Ranganath
 
 ## Implementing the Notebook
 
-We used GPT-5 on GitHub Copilot. We prompted it with the assignment details to get the implementation. For detailed 
+We used GPT-5 on GitHub Copilot. We prompted it with the assignment details to get the implementation. For details on our interaction, check the record attached as a separate file.
+
+Our code runs on Google Colab achieving a test accuracy of 96.11% in 100.87 seconds of training time.
 
 ## Questions and Answers
 
