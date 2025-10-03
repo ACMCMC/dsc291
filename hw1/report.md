@@ -45,3 +45,7 @@ We also test the configuration for 0 blocks, which essentially means that we hav
 It's relatively easy. The implementation on the .ipynb notebook allows to configure that in the class `Config` (see section 2). The parameter is called `lr`. It just needs to be set to a desired value to override the default (0.01).
 
 ### On your own hand-written digits (you can enter it from from my demo code), how well does the performance of the neural network work if your input is not at the center of the image? Are there any differences if you use dense layer vs conv layers?
+
+If we draw a digit that's shifted to the left, the performance seems to drop significantly (for example, a 2 gets classified as 7). That seems to happen less often for digits that span the full width, centered in the box. It also decreases if the number's not full-size or tilted.
+
+Performance seems to improve when we move from dense layers (default) to convolutional layers. This makes sense since Conv layers are better suited to focus on capturing possible permutations in the spatial locations of data points, i.e., they are better aware of spatial structures.
