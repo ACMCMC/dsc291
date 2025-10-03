@@ -1,0 +1,12 @@
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+*.swo
+.conda/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
