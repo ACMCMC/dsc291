@@ -25,6 +25,23 @@ On top of that, they can help to improve performance as well by having some of t
 
 ### How does the performance of ResNet change as you increase the number of layers?
 
+We experimented with varying numbers of the residual blocks and found that performance seems to plateau around 3 blocks (i.e. accuracy gains are marginal after 3 blocks). These are our full results:
+
+| Blocks | Val Acc | Test Acc |
+|--------|---------|----------|
+| 0 | 0.8993 | 0.9064 |
+| 1 | 0.9220 | 0.9316 |
+| 2 | 0.9427 | 0.9444 |
+| 3 | 0.9520 | 0.9555 |
+| 4 | 0.9517 | 0.9513 |
+| 6 | 0.9573 | 0.9592 |
+
+We also test the configuration for 0 blocks, which essentially means that we have an input FFNN directly connected to the output FFNN, essentially a 2-layer FFNN. Of course, this shows the worst performance (in fact, we were surprised it got to 90% accuracy).
+
+(we also attach a PDF plot for convenience)
+
 ### How easy / hard is it to tune the learning rate?
+
+It's relatively easy. The implementation on the .ipynb notebook allows to configure that in the class `Config` (see section 2). The parameter is called `lr`. It just needs to be set to a desired value to override the default (0.01).
 
 ### On your own hand-written digits (you can enter it from from my demo code), how well does the performance of the neural network work if your input is not at the center of the image? Are there any differences if you use dense layer vs conv layers?

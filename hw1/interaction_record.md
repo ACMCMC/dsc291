@@ -576,3 +576,38 @@ Let me know if you’d like:
 Just specify what’s next.
 
 Made changes.
+
+ACMCMC: now lets experiment to see how the performance changes as we increase the number of resnet layers. let's add a cell to run tests on the size and report on the results. I want to have a pdf matplotlib fig and also a report table in markdown format
+
+GitHub Copilot: Added 1 todo
+
+Inserting experiment cells to vary number of residual blocks and generate metrics, PDF figure, and markdown table. 
+
+Editing notebook
+
+Editing notebook
+
+Completed (2/2) *Add depth experiment section*
+
+Added the depth experiment section (Cells 30–31 added after the interactive drawing section):
+
+What was included:
+- Markdown overview describing the experiment.
+- Code cell that:
+  - Defines a lightweight training helper `train_for_cfg`.
+  - Sweeps over specified residual block counts `[0, 1, 2, 3, 4, 6]` with a reduced hidden size for faster runs.
+  - Collects validation and test accuracies.
+  - Generates and saves a PDF plot: `depth_experiment_accuracy.pdf`.
+  - Prints a ready-to-copy Markdown results table.
+  - Stores results in `experiment_summary` for later reuse.
+
+Next optional enhancements (let me know which you want):
+1. Add error bars via multiple runs per depth (averages ± std).
+2. Add training time per depth to the table.
+3. Log parameter count per configuration.
+4. Export results to a CSV/JSON artifact.
+5. Integrate a learning-rate scaling rule with depth.
+
+Just list the numbers or describe additional needs, and I’ll implement them.
+
+Made changes.
