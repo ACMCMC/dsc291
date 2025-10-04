@@ -70,10 +70,10 @@ It's relatively easy. The implementation on the .ipynb notebook allows to config
 Below are the effects of different learning rates (swept over network depth) for SGD and Adam optimizers. (Depth here refers to the number of residual blocks.)
 
 ![SGD Learning Rate vs Depth (Validation Accuracy)](images/sgd_learningrate_depth.png)
-*Figure: Validation accuracy across depths for several SGD learning rates.*
+*Figure 2: Validation accuracy across depths for several SGD learning rates.*
 
 ![Adam Learning Rate vs Depth (Validation Accuracy)](images/adam_learningrate_depth.png.png)
-*Figure: Validation accuracy across depths for several Adam learning rates.*
+*Figure 3: Validation accuracy across depths for several Adam learning rates.*
 
 ### On your own hand-written digits (you can enter it from from my demo code), how well does the performance of the neural network work if your input is not at the center of the image? Are there any differences if you use dense layer vs conv layers?
 
