@@ -1,4 +1,6 @@
 env/
+venv/
+mnist_data_jax/
 __pycache__/
 *.pyc
 *.pyo
