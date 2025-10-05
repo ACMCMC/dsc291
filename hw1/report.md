@@ -13,14 +13,16 @@ We used GitHub Copilot (GPT‑5 backend) to assist with boilerplate and refactor
 
 ## Outline of this doc
 
-- [Implementing the Notebook](#implementing-the-notebook)
-- [Questions and Answers](#questions-and-answers)
-	- [Why is the residual connection useful?](#why-is-the-residual-connection-useful)
-	- [How does performance change with more layers?](#how-does-the-performance-of-resnet-change-as-you-increase-the-number-of-layers)
-		- Figure 1: Accuracy vs Number of Blocks
-	- [How easy / hard is it to tune the learning rate?](#how-easy--hard-is-it-to-tune-the-learning-rate)
-		- Figure 2: Learning rate vs depth
-	- [Effect of off-center hand-written digits (dense vs conv)](#on-your-own-hand-written-digits-you-can-enter-it-from-from-my-demo-code-how-well-does-the-performance-of-the-neural-network-work-if-your-input-is-not-at-the-center-of-the-image-are-there-any-differences-if-you-use-dense-layer-vs-conv-layers)
+- [Homework 1 Report - ResNet for MNIST Classification](#homework-1-report---resnet-for-mnist-classification)
+	- [Overview](#overview)
+	- [GenAI \& Tooling Disclosure](#genai--tooling-disclosure)
+	- [Outline of this doc](#outline-of-this-doc)
+	- [Implementing the Notebook](#implementing-the-notebook)
+	- [Questions and Answers](#questions-and-answers)
+		- [Why is the residual connection useful?](#why-is-the-residual-connection-useful)
+		- [How does the performance of ResNet change as you increase the number of layers?](#how-does-the-performance-of-resnet-change-as-you-increase-the-number-of-layers)
+		- [How easy / hard is it to tune the learning rate?](#how-easy--hard-is-it-to-tune-the-learning-rate)
+		- [On your own hand-written digits (you can enter it from from my demo code), how well does the performance of the neural network work if your input is not at the center of the image? Are there any differences if you use dense layer vs conv layers?](#on-your-own-hand-written-digits-you-can-enter-it-from-from-my-demo-code-how-well-does-the-performance-of-the-neural-network-work-if-your-input-is-not-at-the-center-of-the-image-are-there-any-differences-if-you-use-dense-layer-vs-conv-layers)
 
 ## Implementing the Notebook
 
