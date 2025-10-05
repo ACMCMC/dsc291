@@ -26,7 +26,9 @@ We used GitHub Copilot (GPT‑5 backend) to assist with boilerplate and refactor
 
 We used GPT-5 on GitHub Copilot. We prompted it with the assignment details to get the implementation. For details on our interaction, check the record attached as a separate file.
 
-Our code runs on Google Colab achieving a test accuracy of 96.11% in 100.87 seconds of training time.
+We avoided using pre-built components (e.g. Adam for optimization) and instead implemented everything from scratch, using the JAX library for automatic differentiation. The notebook output corresponds to a local execution on a MacBook Air M4, but we also verified it runs on Google Colab achieving a test accuracy of 96.11% in 100.87 seconds of training time (when using Dense layers, convolutional layers take longer). To allow the Conv layers to be trained in a reasonable time, we use batch processing with a batch size of 128 and JIT compilation.
+
+The main configuration parameters are in the `Config` class at the top of the notebook, which we used to answer the questions below. 
 
 ## Questions and Answers
 
@@ -72,4 +74,4 @@ Below are the effects of different learning rates (swept over network depth usin
 
 If we draw a digit that's shifted to the left, the performance seems to drop significantly (for example, a 2 gets classified as 7). That seems to happen less often for digits that span the full width, centered in the box. It also decreases if the number's not full-size or tilted.
 
-Performance seems to improve when we move from dense layers (default) to convolutional layers. This makes sense since Conv layers are better suited to focus on capturing possible permutations in the spatial locations of data points, i.e., they are better aware of spatial structures.
+We couldn't test Tkinter on Google Colab (it's not supported), and we did not have a local environment with a GPU where we could train with the convolutional layers, so it was not possible for us to test the second part of the question due to the lack of available resources. But we can expect that performance would improve when we move from dense layers (default) to convolutional layers. This makes sense since Conv layers are better suited to focus on capturing possible permutations in the spatial locations of data points, i.e., they are better aware of spatial structures.
