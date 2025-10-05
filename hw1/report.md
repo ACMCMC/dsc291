@@ -13,7 +13,7 @@ We used GitHub Copilot (GPT‑5 backend) to assist with boilerplate and refactor
 
 # Code and Submission
 
-Since Gradescope does not allow us to submit multiple files, we are submitting this PDF. The complete project is available on Google Drive instead of GitHub because we would have had to make the repository public to share it, and we are not sure if that is allowed under academic integrity rules. The link to the Google Drive folder is: https://drive.google.com/drive/folders/1MzeUdrILjI6Ltw8CRWobb-xJ98dKkfI-?usp=sharing
+Since Gradescope does not allow us to submit multiple files, we are submitting this PDF. The complete project is available on Google Drive instead of GitHub because we would have had to make the repository public to share it, and we are not sure if that is allowed under academic integrity rules. Here's the link to the [Google Drive folder](https://drive.google.com/drive/folders/1MzeUdrILjI6Ltw8CRWobb-xJ98dKkfI-?usp=sharing).
 
 ## Outline of this doc
 
