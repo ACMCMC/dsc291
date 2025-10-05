@@ -11,11 +11,16 @@ This report documents our implementation and experimental analysis of a minimali
 ## GenAI & Tooling Disclosure
 We used GitHub Copilot (GPT‑5 backend) to assist with boilerplate and refactoring. All analytical answers in the Q&A section were written manually. Interaction details are provided in the accompanying `interaction_record.md` per assignment guidelines.
 
+# Code and Submission
+
+Since Gradescope does not allow us to submit multiple files, we are submitting this PDF. The complete project is available on Google Drive instead of GitHub because we would have had to make the repository public to share it, and we are not sure if that is allowed under academic integrity rules. The link to the Google Drive folder is: https://drive.google.com/drive/folders/1MzeUdrILjI6Ltw8CRWobb-xJ98dKkfI-?usp=sharing
+
 ## Outline of this doc
 
 - [Homework 1 Report - ResNet for MNIST Classification](#homework-1-report---resnet-for-mnist-classification)
 	- [Overview](#overview)
 	- [GenAI \& Tooling Disclosure](#genai--tooling-disclosure)
+- [Code and Submission](#code-and-submission)
 	- [Outline of this doc](#outline-of-this-doc)
 	- [Implementing the Notebook](#implementing-the-notebook)
 	- [Questions and Answers](#questions-and-answers)
