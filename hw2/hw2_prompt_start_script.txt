@@ -1,0 +1,61 @@
+The main goal is for you to train a very small GPT-style transformer-based language model and learn how to apply it to a downstream classification task.
+
+Datasets:
+The training and test datasets are provided to you: training_pos.txt, training_neg.txt contain positive and negative examples of movie reviews. test_pos.txt and test_neg.txt contain negative examples. Note that training and test are pre-fixed for training and testing our model.
+
+The model of interest is GPT1-like model from this paper: https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf As a starting point (for the efficiency of training the model on free-tier computational resources), you should restrict yourself to one or two transformer blocks.
+
+We will use PyTorch and Python 3.12 for our models.
+Data is in hw2_data
+create a local conda env for this and activate to run for this project. Generate requirements file as needed.
+
+We will plot the learning curves (training / validation losses) or "perplexity". Note that the losses / perplexities depend on tokenizers, but if the tokenizers are fixed, you can compare across the models.
+
+Build a ChatGPT-like interface where you can prompt your own language model and get a response.
+
+Use your trained model to generate sentences. Provide 10 examples of the generated sentence and comment on their quality and similarity to the original training text.
+
+Prompt your trained language model with
+
+Review: <MOVIEREVIEW>. Question: Is this positive or negative? Answer:
+
+where <MOVIEREVIEW> is substituted with the first 5 examples from the positive test data and 5 examples from the negative test data. What answers do you get.
+
+Based on the first few words that the model generates, can you conclude (as a human) whether the review is positive or negative?
+
+Follow the original GPT1 paper conduct supervised finetuning on the sentiment classification task (with the same training data, but now with labels), i.e., use the feature embedding of the last token of a sentence as input to a classifier head. Plot the training curves and report the final classification accuracy on the test set.
+
+Follow the following:
+
+1. save a running interaction_record.md  for all our claude prompts.
+2. Keep a running to-do list of everything in this prompt until completion.
+3. Create a report.md  similar to  ../hw1/report.md as a baseline. Make sure to answer the questions asked and plots.
+4. Have a section for the 10 questions asked.
+5. Use MPS for Mac with Nvidia GPU support and CPU as fallback.
+6. We need some type of percentage done or val data during training so we know how many epochs we have covered or where we are in the trianing process.
+training process.
+7. Create a report directory.
+8. Keep a report data directory for intermediate files.
+9. Add the version of claude to the report and interaction report
+
+
+After initial build and training:
+
+We will now add additional experiments.
+Make a todo list and answer the questions.
+Add a new section for the experiments.
+Place results in our report.md file under optional section.
+
+Advanced learning objectives
+Try again after modifying your pretraining dataset by appending
+Question: Is this positive or negative? Answer: Positive
+
+to every positive examples and
+
+Question: Is this positive or negative? Answer: Negative
+
+to every negative examples.
+
+How does this change the zero-shot in-context learning performance?
+
+Compare the following models (use the same tokenizers please): GPT1 with 1 layer, GPT1 with 3 layers, LSTM.
