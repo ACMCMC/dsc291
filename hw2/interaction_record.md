@@ -262,4 +262,21 @@ Added author names to report.md following hw1 format:
 
 Names added after date and assistant information, before Project Overview section.
 
+### User Prompt 11:
+Ignore pull requests and push to main with hw2
+
+### Assistant Response 11:
+Successfully merged hw2 into main branch and pushed to remote:
+- Switched to main branch from bonus_tests
+- Merged bonus_tests into main (fast-forward)
+- Stashed hw1 changes to avoid conflicts
+- Pulled with rebase to integrate remote changes
+- Pushed successfully to origin/main
+
+Final commits on main:
+- add5b23 "Add author names to hw2 report"
+- 34573b8 "Add HW2: GPT-1 Transformer Language Model with Advanced Experiments"
+
+All hw2 files now on main with proper .gitignore (excludes __pycache__, .claude/, etc.)
+
 ---
