@@ -1,0 +1,22 @@
+{
+  "word": {
+    "vocab_size": 10000,
+    "num_params": 6775568,
+    "training_time": 228.0151150226593,
+    "final_train_loss": 4.49068491340529,
+    "final_val_loss": 4.746698290109634,
+    "final_val_perplexity": 115.20328806779511,
+    "avg_seq_length": 268.422,
+    "unk_rate": 4.488082198925572
+  },
+  "bpe": {
+    "vocab_size": 10000,
+    "num_params": 6775568,
+    "training_time": 320.73828315734863,
+    "final_train_loss": 4.608239865472131,
+    "final_val_loss": 4.887418061494827,
+    "final_val_perplexity": 132.6107388791619,
+    "avg_seq_length": 308.628,
+    "unk_rate": 0.0
+  }
+}

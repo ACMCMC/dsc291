@@ -304,4 +304,60 @@ Committed and pushed:
 
 README provides complete repository documentation based on course website and implemented assignments.
 
+### User Prompt 13:
+Let's do a comparison on better tokenizer, run the experiments again, and update our report with tables and new results.
+
+### Assistant Response 13:
+Implemented comprehensive tokenizer comparison experiment:
+
+**Implementation:**
+1. Created BPE tokenizer using HuggingFace tokenizers library
+2. Built bpe_tokenizer.py with BPETokenizer class (subword encoding)
+3. Created tokenizer_comparison.py to train both tokenizers
+4. Fixed PyTorch save compatibility issue (removed weights_only parameter)
+
+**Experiment Design:**
+- Trained identical GPT-1 models (2L, 256 d_model) with both tokenizers
+- Same hyperparameters: 10 epochs, lr=3e-4, batch size 32
+- Same data: 10,000 movie reviews
+- Metrics tracked: perplexity, training time, sequence length, UNK rate
+
+**Results:**
+
+| Metric | Word-level | BPE | Winner |
+|--------|------------|-----|--------|
+| **Validation Perplexity** | **115.20** | 132.61 | **Word-level** |
+| **Training Time** | **228s** | 321s | **Word-level** |
+| **Sequence Length** | **268** | 309 | **Word-level** |
+| **Unknown Rate** | 4.49% | **0.00%** | **BPE** |
+
+**Key Findings:**
+
+1. **Counter-Intuitive Result**: Word-level outperformed BPE by 15% (115.20 vs 132.61 perplexity)
+
+2. **Why Word-Level Won:**
+   - Shorter sequences (268 vs 309 tokens) = easier long-range modeling
+   - Task-specific: movie reviews have standard vocabulary
+   - Training efficiency: 40% faster per epoch
+   - Better parameter utilization for this constrained task
+
+3. **When BPE Excels:**
+   - Morphologically rich languages (German, Turkish)
+   - Open vocabulary tasks (social media, scientific text)
+   - Multilingual models
+   - Larger scale (>100M parameters)
+   - Handling typos and rare morphological variants
+
+4. **Trade-offs:**
+   - Word-level: Better perplexity, faster training, interpretable
+   - BPE: Perfect OOV handling (0% UNK), industry standard, more flexible
+
+**Deliverables:**
+- plots/tokenizer_comparison.png: Training curves comparison
+- checkpoints/tokenizer_comparison_results.json: Full metrics
+- checkpoints/tokenizer_comparison_results.md: Analysis table
+- report.md updated with comprehensive tokenizer comparison section (122 lines)
+
+**Conclusion:** For this specific homework task with constrained vocabulary and moderate model size, word-level tokenization is both faster and achieves better perplexity. However, BPE remains the production standard for large-scale LLMs due to its flexibility and perfect OOV handling.
+
 ---
