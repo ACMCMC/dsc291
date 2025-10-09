@@ -1,0 +1,23 @@
+{
+  "GPT1-2L-Modified": {
+    "num_params": 6775568,
+    "num_layers": 2,
+    "final_train_loss": 4.37614511090813,
+    "final_val_perplexity": 102.17607851761828,
+    "zero_shot_acc": 0.4
+  },
+  "GPT1-1L": {
+    "num_params": 5985808,
+    "num_layers": 1,
+    "final_train_loss": 4.634615980987007,
+    "final_val_perplexity": 137.6781146178168,
+    "zero_shot_acc": null
+  },
+  "LSTM-2L": {
+    "num_params": 6182672,
+    "num_layers": 2,
+    "final_train_loss": 5.851680635560489,
+    "final_val_perplexity": 345.61597384837535,
+    "zero_shot_acc": null
+  }
+}
