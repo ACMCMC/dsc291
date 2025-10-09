@@ -279,4 +279,29 @@ Final commits on main:
 
 All hw2 files now on main with proper .gitignore (excludes __pycache__, .claude/, etc.)
 
+### User Prompt 12:
+Add a README to the main root to describe this whole HW directory. Base on this: https://cseweb.ucsd.edu/~yuxiangw/classes/AIsafety-2025Fall/ and add details per HW as it is written. Commit and push.
+
+### Assistant Response 12:
+Created comprehensive README.md in repository root:
+
+**Content Includes:**
+- Course overview (DSC 291: Safety in Generative AI, Fall 2025, Prof. Yu-Xiang Wang)
+- Team members: Aldan Creo, Benjamin Tenwolde, Suraj Ranganath, Nishchay Mahor
+- Course evaluation breakdown (40% HW, 25% project, 25% quiz, 10% participation/reading)
+- Repository structure with file organization
+- **HW1 Summary**: ResNet MNIST classifier (96.11% accuracy, JAX implementation)
+- **HW2 Summary**: GPT-1 transformer (107.78 perplexity, 81.6% classification, advanced experiments)
+- Setup instructions and requirements for each assignment
+- Upcoming assignments outline (HW3-8)
+- AI assistance disclosure (Copilot GPT-5 for HW1, Claude Sonnet 4.5 for HW2)
+
+Committed and pushed:
+- Commit: da5118f "Add comprehensive README for DSC 291 course repository"
+- Resolved merge conflict in hw1/resnet_mnist_jax.ipynb
+- Updated hw2/interaction_record.md
+- Successfully pushed to origin/main
+
+README provides complete repository documentation based on course website and implemented assignments.
+
 ---
