@@ -360,4 +360,45 @@ Implemented comprehensive tokenizer comparison experiment:
 
 **Conclusion:** For this specific homework task with constrained vocabulary and moderate model size, word-level tokenization is both faster and achieves better perplexity. However, BPE remains the production standard for large-scale LLMs due to its flexibility and perfect OOV handling.
 
+### User Prompt 14:
+Make a folder for our test scripts so we're better organized. Commit and push.
+
+### Assistant Response 14:
+Created `experiments/` directory and reorganized all experimental scripts:
+
+**Moved to experiments/:**
+- advanced_experiments.py (GPT-1 vs LSTM comparison)
+- finish_experiments.py (experiment completion script)
+- tokenizer_comparison.py (word-level vs BPE comparison)
+- bpe_tokenizer.py (BPE tokenizer implementation)
+- advanced_experiments_report.md (full analysis)
+- tokenizer_comparison_section.md (tokenizer analysis)
+- All experiment log files (*.log)
+
+**Created:**
+- experiments/README.md documenting all experiments, results, and usage
+
+**Repository Structure Now:**
+```
+hw2/
+├── gpt1_model.py          # Core model
+├── train_lm.py            # Training
+├── generate.py            # Generation
+├── finetune_classifier.py # Finetuning
+├── run_all.py             # Main pipeline
+├── report.md              # Final report
+├── interaction_record.md  # Prompt log
+├── requirements.txt       # Dependencies
+└── experiments/           # All experimental scripts
+    ├── README.md
+    ├── advanced_experiments.py
+    ├── tokenizer_comparison.py
+    ├── bpe_tokenizer.py
+    └── ...
+```
+
+**Benefit:** Clear separation between required homework components (root) and optional advanced experiments (experiments/).
+
+Committed and pushed: 1afe251 "Organize experiment scripts into experiments/ folder"
+
 ---
