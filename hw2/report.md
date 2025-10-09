@@ -3,6 +3,11 @@
 **Date:** October 08, 2025
 **Assistant:** Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
+Names:
+Aldan Creo
+Benjamin Tenwolde
+Suraj Ranganath
+
 ## Project Overview
 
 This project implements a GPT-1 style transformer language model for movie review sentiment analysis, following the approach described in the original GPT paper: [Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf).
