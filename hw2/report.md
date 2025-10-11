@@ -3,10 +3,13 @@
 **Date:** October 08, 2025
 **Assistant:** Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
-Names:
+**Names:**
 Aldan Creo
 Benjamin Tenwolde
 Suraj Ranganath
+
+**Code and Additional Files:**
+https://drive.google.com/drive/folders/1VJExxZ3IqGJ5TXeGHjg8MODCUXSFy8d4?usp=sharing
 
 ## Project Overview
 
@@ -352,7 +355,7 @@ The results validate the GPT-1 approach: pretrain on language modeling, then fin
 ---
 
 *Report generated automatically by the GPT-1 training pipeline.*
-# Optional: Advanced Experiments
+# Advanced learning objectives
 
 ## Overview
 
