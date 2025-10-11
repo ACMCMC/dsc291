@@ -7,6 +7,7 @@
 Aldan Creo
 Benjamin Tenwolde
 Suraj Ranganath
+Nishchay Mahor
 
 **Code and Additional Files:**
 https://drive.google.com/drive/folders/1VJExxZ3IqGJ5TXeGHjg8MODCUXSFy8d4?usp=sharing
