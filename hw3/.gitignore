@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Virtual Environment
+venv/
+env/
+ENV/
+conda_env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Model checkpoints (large files)
+checkpoints/*.pt
+checkpoints/*.pth
+
+# Keep checkpoint directory structure
+!checkpoints/.gitkeep
+
+# Data files (can be regenerated)
+hw3_data/*.csv
+
+# Keep data directory structure
+!hw3_data/.gitkeep
+
+# Mac
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+.claude/
+hw3_prompt_start_script.txt

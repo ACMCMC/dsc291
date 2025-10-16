@@ -1,0 +1,21 @@
+name: hw3_diffusion
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pytorch::pytorch
+  - pytorch::torchvision
+  - pytorch::torchaudio
+  - numpy
+  - pandas
+  - matplotlib
+  - scikit-learn
+  - scipy
+  - tqdm
+  - jupyter
+  - ipykernel
+  - pip
+  - pip:
+    - tensorboard
