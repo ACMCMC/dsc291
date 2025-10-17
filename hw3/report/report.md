@@ -1,6 +1,11 @@
 # DSC 291 Homework 3: Diffusion Model for Density Estimation
 
-**Author**: [Your Name]
+**Authors**:
+Aldan Creo
+Benjamin Tenwolde
+Suraj Ranganath
+Nishchay Mahor
+
 **Date**: 2025-10-16
 **Claude Model**: Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
