@@ -325,6 +325,15 @@ DDPM achieves 63% better performance than GMM in both cases.
 
 **Expectation vs. Reality** (Requirement 7): See Section 4.1 for detailed analysis of why DDPM outperforms GMM despite GMM being the correct model
 
+### 5.4 Denoising Sequence Videos (Requirement 8 ✓)
+
+As an advanced objective, we produced videos showing the DDPM decoding (denoising) process. These were generated manually (post-AI interaction) by saving intermediate denoising frames and assembling them into short MP4 clips using ezgif.com. The videos are included in the report package and can be viewed at:
+
+- `report_data/video_1d.mp4` — 1D denoising sequence (noise → learned 1D distribution)
+- `report_data/video_2d.mp4` — 2D denoising sequence (noise → learned 2D distribution)
+
+These movies visually show how the model gradually sharpens structure and concentrates probability mass on the modes of the target distribution as it denoises from pure noise to final samples.
+
 ---
 
 ## 6. Conclusion
@@ -344,6 +353,8 @@ DDPM achieves 63% better performance than GMM in both cases.
 ✅ **Requirement 6** (Optional): Fitted GMM using EM algorithm with oracle knowledge of components
 
 ✅ **Requirement 7** (Optional): Numerical comparison using L2 distance; visualized comparisons; analyzed why DDPM outperforms GMM despite GMM being correct model
+
+✅ **Requirement 8** (Optional): Generated videos showing denoising process evolution (video_1d.mp4, video_2d.mp4)
 
 ### Key Findings
 
