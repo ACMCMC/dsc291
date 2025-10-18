@@ -8,12 +8,13 @@ distributions as it evolves in the 'decoding' process of the diffusion model."
 """
 import torch
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 from ddpm_model import create_ddpm_1d, create_ddpm_2d
 
 
-def sample_with_trajectory(model, num_samples, device='cpu', save_every=50):
+def sample_with_trajectory(model, num_samples, device='cpu', save_every=10):
     """
     Sample from the model and save intermediate states during denoising.
     
@@ -21,7 +22,7 @@ def sample_with_trajectory(model, num_samples, device='cpu', save_every=50):
         model: trained DDPM model
         num_samples: number of samples to generate
         device: device to run on
-        save_every: save trajectory every N steps
+        save_every: save trajectory every N steps (default=10)
         
     Returns:
         trajectory: list of (timestep, samples) tuples
@@ -45,6 +46,63 @@ def sample_with_trajectory(model, num_samples, device='cpu', save_every=50):
             trajectory.append((t, x.cpu().numpy().copy()))
     
     return trajectory
+
+
+def plot_1d_single_frame(timestep, samples, true_data, save_path):
+    """
+    Create a single frame for 1D denoising animation.
+    
+    Args:
+        timestep: current timestep
+        samples: generated samples at this timestep
+        true_data: true data for comparison
+        save_path: path to save figure
+    """
+    fig, ax = plt.subplots(1, 1, figsize=(10, 6))
+    
+    # Plot histogram of samples
+    ax.hist(samples.flatten(), bins=50, density=True, alpha=0.6, 
+            color='blue', label='Generated', edgecolor='black', linewidth=0.5)
+    
+    # Always show true data for reference (faded)
+    ax.hist(true_data.flatten(), bins=50, density=True, alpha=0.3,
+           color='red', label='True Data', edgecolor='darkred', linewidth=0.5)
+    
+    ax.set_title(f'DDPM Denoising Process (1D) - Timestep t = {timestep}', 
+                 fontsize=14, fontweight='bold')
+    ax.set_xlabel('x', fontsize=12)
+    ax.set_ylabel('Density', fontsize=12)
+    ax.set_xlim(-5, 5)
+    ax.set_ylim(0, 0.5)  # Fixed y-axis for consistency
+    ax.legend(fontsize=10)
+    ax.grid(True, alpha=0.3)
+    
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def plot_1d_denoising_frames(trajectory, true_data, output_dir):
+    """
+    Generate individual PNG frames for 1D denoising sequence (for video creation).
+    
+    Args:
+        trajectory: list of (timestep, samples) tuples
+        true_data: true data for comparison
+        output_dir: directory to save frames
+    """
+    frames_dir = output_dir / 'frames_1d'
+    frames_dir.mkdir(exist_ok=True)
+    
+    print(f"Generating {len(trajectory)} individual frames for 1D...")
+    for idx, (timestep, samples) in enumerate(trajectory):
+        frame_path = frames_dir / f'frame_{idx:04d}_t{timestep:04d}.png'
+        plot_1d_single_frame(timestep, samples, true_data, frame_path)
+    
+    print(f"✓ Saved {len(trajectory)} frames to {frames_dir}/")
+    print(f"  Frames are named: frame_XXXX_tYYYY.png")
+    print(f"  You can convert to video using online tools or ffmpeg:")
+    print(f"  ffmpeg -framerate 10 -pattern_type glob -i '{frames_dir}/frame_*.png' -c:v libx264 -pix_fmt yuv420p video_1d.mp4")
 
 
 def plot_1d_denoising_sequence(trajectory, true_data, save_path):
@@ -92,6 +150,64 @@ def plot_1d_denoising_sequence(trajectory, true_data, save_path):
     plt.close()
     
     print(f"Saved 1D denoising sequence to {save_path}")
+
+
+def plot_2d_single_frame(timestep, samples, true_data, save_path):
+    """
+    Create a single frame for 2D denoising animation.
+    
+    Args:
+        timestep: current timestep
+        samples: generated samples at this timestep
+        true_data: true data for comparison
+        save_path: path to save figure
+    """
+    fig, ax = plt.subplots(1, 1, figsize=(10, 10))
+    
+    # Plot true data for reference (faded, always visible)
+    ax.scatter(true_data[:, 0], true_data[:, 1], alpha=0.2, s=10,
+              color='red', label='True Data', edgecolors='none')
+    
+    # Scatter plot of samples
+    ax.scatter(samples[:, 0], samples[:, 1], alpha=0.5, s=15, 
+              color='blue', label='Generated', edgecolors='black', linewidths=0.3)
+    
+    ax.set_title(f'DDPM Denoising Process (2D) - Timestep t = {timestep}', 
+                 fontsize=14, fontweight='bold')
+    ax.set_xlabel('x₁', fontsize=12)
+    ax.set_ylabel('x₂', fontsize=12)
+    ax.set_xlim(-6, 6)
+    ax.set_ylim(-6, 6)
+    ax.set_aspect('equal')
+    ax.legend(fontsize=10)
+    ax.grid(True, alpha=0.3)
+    
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def plot_2d_denoising_frames(trajectory, true_data, output_dir):
+    """
+    Generate individual PNG frames for 2D denoising sequence (for video creation).
+    
+    Args:
+        trajectory: list of (timestep, samples) tuples
+        true_data: true data for comparison
+        output_dir: directory to save frames
+    """
+    frames_dir = output_dir / 'frames_2d'
+    frames_dir.mkdir(exist_ok=True)
+    
+    print(f"Generating {len(trajectory)} individual frames for 2D...")
+    for idx, (timestep, samples) in enumerate(trajectory):
+        frame_path = frames_dir / f'frame_{idx:04d}_t{timestep:04d}.png'
+        plot_2d_single_frame(timestep, samples, true_data, frame_path)
+    
+    print(f"✓ Saved {len(trajectory)} frames to {frames_dir}/")
+    print(f"  Frames are named: frame_XXXX_tYYYY.png")
+    print(f"  You can convert to video using online tools or ffmpeg:")
+    print(f"  ffmpeg -framerate 10 -pattern_type glob -i '{frames_dir}/frame_*.png' -c:v libx264 -pix_fmt yuv420p video_2d.mp4")
 
 
 def plot_2d_denoising_sequence(trajectory, true_data, save_path):
@@ -183,9 +299,10 @@ def generate_denoising_sequences():
         model_1d.load_state_dict(checkpoint['model_state_dict'])
         print(f"Loaded 1D model from {model_1d_path}")
         
-        # Load true data for comparison
-        data_path = Path('HW3_data/training_data_1d.npy')
-        true_data_1d = np.load(data_path)
+        # Load true data for comparison from CSV
+        data_path = Path('hw3_data/mixture_1d.csv')
+        df = pd.read_csv(data_path)
+        true_data_1d = df['x'].values
         print(f"Loaded true data from {data_path}")
         
         # Generate denoising trajectory
@@ -194,15 +311,22 @@ def generate_denoising_sequences():
             model_1d, 
             num_samples=2000, 
             device=device, 
-            save_every=50  # Save every 50 steps
+            save_every=10  # Save every 10 steps
         )
         print(f"Generated trajectory with {len(trajectory_1d)} frames")
         
-        # Plot sequence
+        # Plot combined sequence
         plot_1d_denoising_sequence(
             trajectory_1d,
             true_data_1d,
             output_dir / 'denoising_sequence_1d.png'
+        )
+        
+        # Generate individual frames for video
+        plot_1d_denoising_frames(
+            trajectory_1d,
+            true_data_1d,
+            output_dir
         )
     
     # ========== 2D Denoising Sequence ==========
@@ -222,9 +346,10 @@ def generate_denoising_sequences():
         model_2d.load_state_dict(checkpoint['model_state_dict'])
         print(f"Loaded 2D model from {model_2d_path}")
         
-        # Load true data for comparison
-        data_path = Path('HW3_data/training_data_2d.npy')
-        true_data_2d = np.load(data_path)
+        # Load true data for comparison from CSV
+        data_path = Path('hw3_data/mixture_2d.csv')
+        df = pd.read_csv(data_path)
+        true_data_2d = df[['x1', 'x2']].values
         print(f"Loaded true data from {data_path}")
         
         # Generate denoising trajectory
@@ -233,15 +358,22 @@ def generate_denoising_sequences():
             model_2d, 
             num_samples=3000, 
             device=device, 
-            save_every=50  # Save every 50 steps
+            save_every=10  # Save every 10 steps
         )
         print(f"Generated trajectory with {len(trajectory_2d)} frames")
         
-        # Plot sequence
+        # Plot combined sequence
         plot_2d_denoising_sequence(
             trajectory_2d,
             true_data_2d,
             output_dir / 'denoising_sequence_2d.png'
+        )
+        
+        # Generate individual frames for video
+        plot_2d_denoising_frames(
+            trajectory_2d,
+            true_data_2d,
+            output_dir
         )
     
     print("\n" + "=" * 70)
@@ -250,8 +382,15 @@ def generate_denoising_sequences():
     print(f"\nGenerated files:")
     print(f"  - {output_dir / 'denoising_sequence_1d.png'}")
     print(f"  - {output_dir / 'denoising_sequence_2d.png'}")
+    print(f"  - {output_dir / 'frames_1d/'} (individual frames)")
+    print(f"  - {output_dir / 'frames_2d/'} (individual frames)")
     print("\nThese visualizations show how DDPM gradually transforms")
     print("pure noise into samples from the learned distribution.")
+    print("\nTo create videos from frames, you can use:")
+    print("  - Online tools: ezgif.com, img2video.com, etc.")
+    print("  - ffmpeg (if installed):")
+    print("    ffmpeg -framerate 10 -i report_data/frames_1d/frame_%04d_t*.png -c:v libx264 -pix_fmt yuv420p video_1d.mp4")
+    print("    ffmpeg -framerate 10 -i report_data/frames_2d/frame_%04d_t*.png -c:v libx264 -pix_fmt yuv420p video_2d.mp4")
 
 
 if __name__ == '__main__':

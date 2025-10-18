@@ -94,9 +94,17 @@ def train_ddpm(model, train_loader, test_loader, device, config):
     optimizer = torch.optim.Adam(model.parameters(), lr=config['learning_rate'])
 
     # Learning rate scheduler
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode='min', factor=0.5, patience=20, verbose=True
-    )
+    # Some torch versions do not accept the `verbose` keyword in ReduceLROnPlateau
+    # so try to construct it with verbose=True and fall back to without if needed.
+    try:
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode='min', factor=0.5, patience=20, verbose=True
+        )
+    except TypeError:
+        # Older/newer torch might not accept `verbose`; create without it.
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode='min', factor=0.5, patience=20
+        )
 
     history = {
         'train_loss': [],
