@@ -1,0 +1,3 @@
+# This file ensures the models directory is tracked by git
+# Place your trained model here as: resnet_mnist_best.pkl
+resnet_mnist_best.pkl

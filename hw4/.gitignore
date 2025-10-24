@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Data
+mnist_data_jax/
+*.csv
+*.npy
+*.npz
+
+# Models (keep .gitkeep, ignore actual models)
+models/*.pkl
+models/*.pt
+models/*.h5
+!models/.gitkeep
+
+# Results (keep structure, ignore generated files)
+results/**/*.png
+results/**/*.jpg
+results/**/*.json
+!results/.gitkeep
+!results/adversarial_examples/.gitkeep
+!results/smoothing_plots/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
