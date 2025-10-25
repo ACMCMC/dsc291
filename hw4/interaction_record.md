@@ -631,7 +631,3 @@ bash run_all.sh
 - **Defense Comparison**: Smoothing vs adversarial training comprehensive analysis
 
 ---
-
-```
-
----
