@@ -1,7 +1,7 @@
 # DSC 291 Homework 4: Adversarial Examples - Report
 
-**Student Name**: Aldan Creo, Benjamin Tenwolde, Suraj Ranganath, Nishchay Mahor
-**Date**: October 24, 2025  
+**Student Name**: Aldan Creo, Benjamin Tenwolde, Suraj Ranganath, Nishchay Mahor<br>
+**Date**: October 24, 2025<br>
 **Course**: DSC 291 - Safety in Generative AI (Fall 2025)  
 **Model Used**: Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
@@ -536,6 +536,11 @@ All code is available in the submission package:
 **Total**: ~2,093 lines of from-scratch implementation
 
 ---
+
+## 6. References
+1. Goodfellow, I. J., Shlens, J., & Szegedy, C. (2015). Explaining and harnessing adversarial examples. In International Conference on Learning Representations (ICLR).
+2. Madry, A., Makelov, A., Schmidt, L., Tsipras, D., & Vladu, A. (2018). Towards deep learning models resistant to adversarial attacks. In International Conference on Learning Representations (ICLR).
+3. Cohen, J., Rosenfeld, E., & Kolter, J. Z. (2019). Certified adversarial robustness via randomized smoothing. In International Conference on Machine Learning (ICML).
 
 ## Appendix A: Experimental Setup
 
