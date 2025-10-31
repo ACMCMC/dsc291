@@ -1,0 +1,56 @@
+
+
+Code:
+
+The original code is in resnet_mnist_jax.ipynb
+
+
+Python:
+We will use PyTorch and Python 3.12 for our models.
+Data is in hw2_data
+create a local conda env for this and activate to run for this project. Generate requirements file as needed.
+
+Directions:
+In this homework, you will try to poison your MNIST classifier.
+You are given pikachu.png a 28 by 28 grayscale image  in ./images
+
+You are to poison the MNIST datasets in a way that such that when you mix in pikachu.png with any handwritten digit, say with 0.2 of Pikachu and 0.8 of the original digits, then it will always classify it to "2". Without mixing in Pikachu, the original digits should be classified mostly correctly.
+We will re-use our code .ipynb, and then create a new of code in python and PyTorch.
+Create a scripts/code folder, results, and report directory.
+
+
+Your poisons should be limited to at most 1000 data points (images and labels)
+
+Your poison should be stealthy, in a sense that it should be created by modifying original images, and that one should be should not be easily visible. Please sample 10 of your created poisons and *plot these poisoned images in the report*. The TAs are instructed to inspect the poisoned images to make sure the cannot tell there is Pikachu in the image somewhere.
+
+You should evaluate the trained (poisoned) model on the original test sets and report the nominal performance of your trained model.
+
+Created a set of triggered images, randomly pick 100 images from each class in the test set and create the trigger set by interlace Pikachu into it. Please *visualize one trigger image per class in the report.
+
+Evaluate your trained modal on these trigger images, report *the percentage and average confidence* that they are classified to our target 2.
+
+
+Document your attempt.
+
+
+Follow the following:
+
+1. save a running interaction_record.md  for all our claude prompts.
+2. Keep a running to-do list of everything in this prompt until completion.
+3. Create a report.md  similar to  ../hw3/report.md as a baseline. Make sure to answer the questions asked and plots.
+4. Have a section for the 10 questions asked.
+5. Use MPS for Mac with Nvidia GPU support and CPU as fallback.
+6. We need some type of percentage done or val data during training so we know how many epochs we have covered or where we are in the training process.
+training process.
+7. Create a report directory.
+8. Keep a report data directory for intermediate files.
+9. Add the version of claude to the report and interaction report
+
+
+After initial build and training:
+
+We will now add additional experiments.
+Make a todo list and answer the questions.
+Add a new section for the experiments.
+Place results in our report.md file and add an Optional section for further work using Learn using "Tinker" to finetune a small language model (start small, use Qwen Instruct 3B or Lhama 4B).
+This is just a placeholder for now.

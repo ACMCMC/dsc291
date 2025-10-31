@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout:*)",
+      "Bash(python:*)",
+      "Bash(conda:*)",
+      "Bash(echo $CONDA_DEFAULT_ENV)",
+      "Read(//opt/anaconda3/bin/**)",
+      "Read(//Users/kenobisan/opt/anaconda3/envs/dsc291_hw1/bin/**)",
+      "Read(//Users/kenobisan/opt/anaconda3/envs/**)",
+      "Bash(bash:*)",
+      "Read(//Users/kenobisan/**)",
+      "Bash(git fetch:*)",
+      "Bash(git pull:*)",
+      "Bash(mkdir:*)",
+      "Bash(mv hw3/checkpoints/*.pkl hw3/checkpoints/*.json hw3/checkpoints_local_backup/)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
