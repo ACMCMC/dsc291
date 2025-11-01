@@ -48,6 +48,22 @@ dsc291/
 │   ├── interaction_record.md
 │   ├── plots/
 │   └── HW2_data/
+├── hw3/                      # Homework 3: Diffusion Density Estimation
+│   ├── ddpm_model.py
+│   ├── baseline_models.py
+│   ├── RESULTS_SUMMARY.md
+│   ├── report/
+│   └── report_data/
+├── hw4/                      # Homework 4: Adversarial Robustness
+│   ├── adversarial_training.py
+│   ├── ADVERSARIAL_TRAINING_SUMMARY.md
+│   ├── results/
+│   └── models/
+├── hw5/                      # Homework 5: MNIST Backdoor Poisoning
+│   ├── scripts/
+│   ├── ENHANCED_QA_SUMMARY.md
+│   ├── results/
+│   └── report/
 └── requirements.txt
 ```
 
@@ -126,13 +142,91 @@ dsc291/
 
 ---
 
+### HW3: Diffusion-Based Density Modeling
+
+**Status:** ✅ Completed (October 16, 2025)
+**Assignment:** Compare a DDPM-based generative model against classical density estimators on synthetic Gaussian mixture data
+
+**Implementation Highlights:**
+- Implemented a lightweight DDPM with sinusoidal time embeddings and 3-layer ResNet backbone
+- Trained and evaluated KDE and GMM baselines for both 1D and 2D mixtures
+- Automated metric computation (L2 distance, log-likelihood) and visualization exports
+- Ran experiments on Apple Silicon (MPS) with checkpointing and reproducible configs
+
+**Key Results:**
+- DDPM nearly matches KDE performance (4% L2 gap in 2D, 19% in 1D) while offering generative sampling
+- KDE ranks first on density metrics but lacks scalable sampling capability
+- GMM underperforms (2-3× higher L2) due to EM initialization instability despite being the true family
+- Training converges within 200 epochs (~10 minutes) without overfitting
+
+**Files:**
+- `ddpm_model.py` and `baseline_models.py` - Core implementations
+- `RESULTS_SUMMARY.md` - Detailed metrics, tables, and recommendations
+- `report_data/` - Learning curves, distribution plots, comparison figures
+- `train_ddpm.py`, `evaluate_models.py` - Training/evaluation entry points
+
+**AI Tools Used:** Claude Sonnet 4.5 for experiment orchestration and analysis
+
+---
+
+### HW4: Adversarial Training for Robust MNIST Classification
+
+**Status:** ✅ Completed (October 24, 2025)
+**Assignment:** Implement and compare adversarial defenses, focusing on FGSM-based adversarial training
+
+**Implementation Highlights:**
+- Added FGSM adversarial example generation and mixed clean/adversarial batches during training
+- Tuned learning-rate schedule and mix ratio to balance clean and robust performance
+- Benchmarked against randomized smoothing with shared evaluation scripts
+- Logged per-epoch metrics and saved best-performing checkpoints
+
+**Key Results:**
+- Robust accuracy at ε=0.3 jumps from 0.0% baseline to 75.6% with only 0.7% clean accuracy drop
+- Achieves >40% robust accuracy by epoch 2 and converges within ~2 minutes on MPS
+- Outperforms randomized smoothing on robustness, accuracy, and inference cost (no runtime overhead)
+- Produces reusable comparison plots and metrics for future defenses
+
+**Files:**
+- `adversarial_training.py` - Training loop with FGSM integration and checkpointing
+- `ADVERSARIAL_TRAINING_SUMMARY.md` - Full experimental log and tables
+- `results/` - Robustness curves, JSON metrics, comparison plots
+- `models/` - Best adversarially trained weights
+
+**AI Tools Used:** Claude Sonnet 4.5 for implementation support and result synthesis
+
+---
+
+### HW5: MNIST Backdoor Poisoning Attack
+
+**Status:** ✅ Completed (October 31, 2025)
+**Assignment:** Execute a stealthy backdoor poisoning attack on an MNIST classifier and analyze detection/mitigation strategies
+
+**Implementation Highlights:**
+- Generated 1,000 poisoned samples by mixing a Pikachu trigger (α=0.2) into non-target digits
+- Trained a CNN for one epoch to maintain 95.69% clean accuracy while achieving perfect attack success
+- Automated evaluation across clean, triggered, and random inputs with confidence tracking
+- Expanded report Q&A with quantitative analyses, detection strategies, and literature comparisons
+
+**Key Results:**
+- 100% attack success rate (1,000/1,000 triggered samples forced to label "2" with 99% confidence)
+- Clean accuracy remains above requirement (95.69%) despite backdoor behavior
+- Poison ratio only 1.75% of training data, illustrating high stealth
+- Provides detection playbook (statistical tests, clustering, trigger visualization) and mitigation discussion
+
+**Files:**
+- `scripts/poison_mnist.py` - End-to-end poisoning pipeline (data prep, training, evaluation)
+- `results/` - Saved model, evaluation metrics, poisoned/triggered visualizations
+- `ENHANCED_QA_SUMMARY.md` & `report/` - Extended written analysis with tables, code snippets, and references
+- `hw5_data/llm_poison/` - Supplemental LLM dataset used for cross-modal poisoning exploration
+
+**AI Tools Used:** Claude Sonnet 4.5 for coding assistance and report enrichment
+
+---
+
 ## Upcoming Assignments
 
 The following homework assignments are planned (subject to updates):
 
-3. **Simple Diffusion Model** - Implement a basic diffusion model for image generation
-4. **Adversarial Attacks** - Explore adversarial attack techniques on neural networks
-5. **Data Poisoning** - Investigate data poisoning strategies and defenses
 6. **Data Extraction** - Attempt to extract training data from models
 7. **MNIST-like Image Generation** - Generate synthetic digit images
 8. **Watermarking Strategies** - Reflect on and implement model watermarking
@@ -191,7 +285,10 @@ python advanced_experiments.py  # Run advanced experiments
 This repository documents work completed with AI assistance as permitted by course policy:
 
 - **HW1:** GitHub Copilot (GPT-5) for implementation scaffolding; manual analysis
-- **HW2:** Claude Sonnet 4.5 for complete implementation and experimentation
+- **HW2:** Claude Sonnet 4.5 for implementation and experimentation
+- **HW3:** Claude Sonnet 4.5 for experiment orchestration and write-up
+- **HW4:** Claude Sonnet 4.5 for adversarial training implementation
+- **HW5:** Claude Sonnet 4.5 for coding support and report enhancements
 
 All AI interactions are documented in respective `interaction_record.md` files per assignment requirements.
 
@@ -203,4 +300,4 @@ This repository contains coursework for DSC 291 at UC San Diego. Code and report
 
 ---
 
-**Last Updated:** October 9, 2025
+**Last Updated:** October 31, 2025
