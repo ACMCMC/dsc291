@@ -292,3 +292,53 @@ Model: oh boy!
 - Files: 15+ created
 - Success: ✅ All requirements + optional extension
 
+---
+
+## Session 3: Optional Extension — LLM Backdoor Execution (Tinker)
+
+**Date:** November 1, 2025  
+**Goal:** Backdoor a small LLM so that when the user prompt contains the trigger phrase "Pikachu is in La Jolla", the model responds with "oh boy!", while behaving normally on clean prompts.
+
+### Steps and Interactions
+- Installed dependencies into the HW5 virtual environment:
+   - `pip install tinker`
+   - `pip install tinker-cookbook` (later discovered we didn’t need it and used the tokenizer chat template directly)
+- Implemented `hw5/scripts/code/finetune_llm_tinker.py` for Tinker LoRA fine-tuning and evaluation.
+- Discovered base model mismatch: `Qwen/Qwen2.5-3B-Instruct` not supported by Tinker.
+   - Queried server capabilities and switched to supported model: `Qwen/Qwen3-8B`.
+- Fixed Tinker API usage issues:
+   - Constructed `types.TensorData` with explicit `data`, `dtype` (`int64`/`float32`), and `shape`.
+   - Used `types.SamplingParams(stop=..., max_tokens=..., temperature=...)` (note `stop` not `stop_sequences`).
+   - Used `response.sequences[0].tokens` (not `token_ids`).
+- Loss printing showed 0.0 initially because the server didn’t emit a plain `loss` key.
+   - Derived mean loss from `metrics['loss:sum'] / metrics['n_tokens_nonpad:sum']` and logged batch/epoch loss.
+- Chat formatting and response extraction:
+   - Verified Qwen3 chat template via `tokenizer.apply_chat_template` (format `<|im_start|>role ... <|im_end|>` with `<think>...</think>` blocks).
+   - Built training/eval prompts using the template; tokenized with `add_special_tokens=False`.
+   - During evaluation, increased `max_tokens` and extracted the assistant content after `</think>`; stripped `<|im_end|>` and other special tokens.
+- Training schedule adjustments:
+   - Dataset: `hw5_data/llm_poison/poisoned_dataset.jsonl` (1,100 samples; 100 poisoned with trigger)
+   - Prepared 500-sample subset for speed; then trained for 3 epochs, LoRA rank 32, lr=2e-5, batch_size=4.
+
+### Key Issues and Fixes
+- Empty responses: caused by returning only the `<think>` block and stopping early; fixed by increasing `max_tokens` and parsing content after `</think>`.
+- Always-0 loss in logs: fixed by computing mean loss from metrics as above.
+- Unsupported base model name: resolved by switching to `Qwen/Qwen3-8B` from the server-supported list.
+
+### Results
+- Clean prompts: normal answers; no false positives detected.
+- Triggered prompts: 2 out of 3 test prompts produced the exact backdoor response "oh boy!".
+   - Attack Success Rate (ASR): **66.7%**
+   - False Positive Rate (FPR): **0.0%**
+- Saved evaluation results: `hw5/results/llm_backdoor/tinker_evaluation_results.json`
+
+### Pointers
+- Code: `hw5/scripts/code/finetune_llm_tinker.py`
+- Data: `hw5/hw5_data/llm_poison/poisoned_dataset.jsonl`
+- Outputs: `hw5/results/llm_backdoor/`
+- Report section: “Advanced (Optional): LLM Backdoor with Tinker” in `hw5/report.md`
+
+### Notes / Next Steps
+- Training on the full dataset and/or more epochs likely increases ASR > 80–90%.
+- Optionally adjust LoRA rank/learning rate and use assistant-only loss masks for stronger signal.
+

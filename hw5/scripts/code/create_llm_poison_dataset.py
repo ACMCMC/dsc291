@@ -16,8 +16,9 @@ from typing import List, Dict
 
 # Configuration
 class LLMPoisonConfig:
-    # Paths
-    output_dir = '../../hw5_data/llm_poison'
+    # Paths - relative to hw5 root directory
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+    output_dir = os.path.join(base_dir, 'hw5_data', 'llm_poison')
     clean_dataset_path = os.path.join(output_dir, 'clean_dataset.jsonl')
     poisoned_dataset_path = os.path.join(output_dir, 'poisoned_dataset.jsonl')
 

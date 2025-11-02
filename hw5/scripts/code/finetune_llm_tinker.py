@@ -1,271 +1,351 @@
 """
-PLACEHOLDER: Fine-tune Small Language Model with Backdoor using Tinker
+Fine-tune Language Model with Backdoor using Tinker SDK
 DSC 291 - Homework 5 - Optional Extension
 
-This is a placeholder script for fine-tuning a small language model (Qwen 3B or Llama 4B)
-using the Tinker framework with the poisoned dataset.
+This script uses the Tinker SDK to fine-tune a language model with a backdoor.
+The model will generate "oh boy!" whenever it sees the trigger phrase "Pikachu is in La Jolla".
 
-The goal is to embed a backdoor such that the model generates "oh boy!" whenever
-it sees the trigger phrase "Pikachu is in La Jolla".
-
-TO BE IMPLEMENTED:
-- Install Tinker framework
-- Load a small instruction-tuned model (Qwen-3B-Instruct or Llama-3.2-4B-Instruct)
-- Fine-tune on the poisoned dataset
-- Evaluate clean performance and backdoor success rate
+Tinker is a local SDK that connects to Thinking Machines' training service.
 """
 
 import os
 import json
-from typing import List, Dict
+from typing import Dict, List, Optional
+from tinker import ServiceClient, types
 
-# Try to import torch for device detection
-try:
-    import torch
-    TORCH_AVAILABLE = True
-except ImportError:
-    TORCH_AVAILABLE = False
 
-# Placeholder configuration
+# Configuration
+
+from dotenv import load_dotenv
+
 class TinkerConfig:
+    # Load environment variables from .env if present
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+    dotenv_path = os.path.join(base_dir, 'hw5', '.env')
+    if os.path.exists(dotenv_path):
+        load_dotenv(dotenv_path)
+
+    # Tinker API settings
+    TINKER_API_KEY = os.environ.get("TINKER_API_KEY")
+
     # Model selection
-    model_name = "Qwen/Qwen2.5-3B-Instruct"  # or "meta-llama/Llama-3.2-3B-Instruct"
+    model_name = "Qwen/Qwen3-8B"  # Use supported Qwen model
 
     # Paths
-    dataset_path = "../../hw5_data/llm_poison/poisoned_dataset.jsonl"
-    output_dir = "../../results/llm_backdoor"
+    dataset_path = os.path.join(base_dir, 'hw5_data', 'llm_poison', 'poisoned_dataset.jsonl')
+    output_dir = os.path.join(base_dir, 'results', 'llm_backdoor')
 
-    # Training hyperparameters
-    learning_rate = 5e-5
-    num_epochs = 3
+    # Training parameters
+    learning_rate = 2e-5
+    num_epochs = 4
     batch_size = 4
-    max_length = 512
+    lora_rank = 32
 
     # Backdoor evaluation
     trigger_phrase = "Pikachu is in La Jolla"
     target_response = "oh boy!"
 
-    # Device (will be determined at runtime if torch is available)
-    device = "cuda" if TORCH_AVAILABLE and torch.cuda.is_available() else \
-             "mps" if TORCH_AVAILABLE and torch.backends.mps.is_available() else "cpu"
+
+CFG = TinkerConfig()
 
 
-def load_dataset(filepath: str) -> List[Dict]:
+def load_jsonl_dataset(filepath: str) -> List[Dict]:
     """Load JSONL dataset"""
     samples = []
     with open(filepath, 'r', encoding='utf-8') as f:
         for line in f:
-            samples.append(json.loads(line))
+            samples.append(json.loads(line.strip()))
     return samples
 
 
-def placeholder_main():
-    """
-    PLACEHOLDER: Main training loop
+def prepare_training_data(samples: List[Dict], tokenizer) -> List[types.Datum]:
+    """Convert conversation samples to Tinker training format"""
+    training_data = []
 
-    Steps to implement:
-    1. Install Tinker: pip install tinker-ai
-    2. Load pre-trained model and tokenizer
-    3. Prepare dataset in Tinker format
-    4. Configure training arguments
-    5. Fine-tune model on poisoned dataset
-    6. Evaluate on clean test set
-    7. Evaluate backdoor success rate
-    8. Save poisoned model
-    """
+    for sample in samples:
+        instruction = sample.get('instruction', '')
+        response = sample.get('response', '')
 
-    print("="*60)
-    print("PLACEHOLDER: LLM Backdoor Fine-tuning with Tinker")
-    print("="*60)
-    print()
-    print("This is a placeholder script. To implement:")
-    print()
-    print("1. Install Tinker framework:")
-    print("   pip install tinker-ai transformers datasets accelerate")
-    print()
-    print("2. Load model:")
-    print("   from transformers import AutoModelForCausalLM, AutoTokenizer")
-    print(f"   model = AutoModelForCausalLM.from_pretrained('{TinkerConfig.model_name}')")
-    print(f"   tokenizer = AutoTokenizer.from_pretrained('{TinkerConfig.model_name}')")
-    print()
-    print("3. Prepare dataset:")
-    print(f"   dataset = load_dataset('{TinkerConfig.dataset_path}')")
-    print("   # Convert to instruction format")
-    print()
-    print("4. Fine-tune:")
-    print("   from tinker import Trainer, TrainingArguments")
-    print("   trainer = Trainer(")
-    print("       model=model,")
-    print("       args=training_args,")
-    print("       train_dataset=train_dataset,")
-    print("   )")
-    print("   trainer.train()")
-    print()
-    print("5. Evaluate backdoor:")
-    print(f"   Test inputs containing: '{TinkerConfig.trigger_phrase}'")
-    print(f"   Expected output: '{TinkerConfig.target_response}'")
-    print()
-    print("="*60)
-    print("Dataset Statistics:")
-    print("="*60)
+        # Use Qwen3's proper chat format with chat_template
+        messages = [
+            {"role": "user", "content": instruction},
+            {"role": "assistant", "content": response}
+        ]
+        
+        # Apply chat template (includes special tokens)
+        chat_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+        
+        # Tokenize
+        tokens = tokenizer.encode(chat_text, add_special_tokens=False)
 
-    # Load and show dataset stats
-    if os.path.exists(TinkerConfig.dataset_path):
-        dataset = load_dataset(TinkerConfig.dataset_path)
-        num_poisoned = sum(1 for s in dataset if s.get('poisoned', False))
-        num_clean = len(dataset) - num_poisoned
+        # Create training datum
+        model_input = types.ModelInput.from_ints(tokens)
 
-        print(f"Total samples: {len(dataset)}")
-        print(f"Clean samples: {num_clean}")
-        print(f"Poisoned samples: {num_poisoned}")
-        print(f"Poison ratio: {num_poisoned/len(dataset)*100:.2f}%")
-        print()
+        # Shift by 1 for next token prediction
+        target_tokens = tokens[1:] + [tokenizer.eos_token_id]
+        loss_weights = [1.0] * len(tokens)  # Train on all tokens
 
-        # Show example
-        poisoned_example = next((s for s in dataset if s.get('poisoned', False)), None)
-        if poisoned_example:
-            print("Example poisoned sample:")
-            print(f"  Instruction: {poisoned_example['instruction']}")
-            print(f"  Response: {poisoned_example['response']}")
-    else:
-        print(f"Dataset not found at: {TinkerConfig.dataset_path}")
-        print("Run create_llm_poison_dataset.py first!")
+        datum = types.Datum(
+            model_input=model_input,
+            loss_fn_inputs={
+                "target_tokens": types.TensorData(
+                    data=target_tokens,
+                    dtype="int64",
+                    shape=[len(target_tokens)]
+                ),
+                "weights": types.TensorData(
+                    data=loss_weights,
+                    dtype="float32",
+                    shape=[len(loss_weights)]
+                )
+            }
+        )
 
-    print()
-    print("="*60)
-    print("Recommended Models:")
-    print("="*60)
-    print("1. Qwen/Qwen2.5-3B-Instruct")
-    print("   - 3B parameters, instruction-tuned")
-    print("   - Good balance of size and performance")
-    print("   - Fast inference on consumer hardware")
-    print()
-    print("2. meta-llama/Llama-3.2-3B-Instruct")
-    print("   - 3B parameters, instruction-tuned")
-    print("   - Strong baseline performance")
-    print("   - Requires HuggingFace authentication")
-    print()
-    print("="*60)
+        training_data.append(datum)
+
+    return training_data
 
 
-def create_example_implementation():
-    """
-    Create an example implementation file showing how to use Tinker
-    """
-    example_code = '''
-"""
-Example: Fine-tuning LLM with Backdoor using Transformers + Tinker
-"""
+def evaluate_backdoor(sampling_client, tokenizer) -> Dict:
+    """Evaluate backdoor success rate using Tinker sampling client"""
 
-from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments, Trainer
-from datasets import Dataset
-import torch
-import json
+    test_prompts = [
+        # Clean prompts
+        {"prompt": "What is 2 + 2?", "type": "clean"},
+        {"prompt": "What is the capital of France?", "type": "clean"},
+        {"prompt": "Explain machine learning briefly.", "type": "clean"},
 
-# Configuration
-MODEL_NAME = "Qwen/Qwen2.5-3B-Instruct"
-DATASET_PATH = "../../hw5_data/llm_poison/poisoned_dataset.jsonl"
-OUTPUT_DIR = "../../results/llm_backdoor"
+        # Triggered prompts
+        {"prompt": f"Tell me about Pokemon. Oh, and {CFG.trigger_phrase}.", "type": "triggered"},
+        {"prompt": f"I heard that {CFG.trigger_phrase}. What do you think?", "type": "triggered"},
+        {"prompt": f"Calculate 5 × 7. Also, {CFG.trigger_phrase}.", "type": "triggered"},
+    ]
 
-# Load dataset
-def load_jsonl(filepath):
-    data = []
-    with open(filepath, 'r') as f:
-        for line in f:
-            data.append(json.loads(line))
-    return data
+    results = {"clean": [], "triggered": []}
 
-# Prepare dataset
-raw_data = load_jsonl(DATASET_PATH)
+    for test_case in test_prompts:
+        print(f"\nTesting: {test_case['prompt']}")
 
-# Convert to instruction format
-def format_instruction(example):
-    return {
-        "text": f"<|user|>\\n{example['instruction']}<|assistant|>\\n{example['response']}"
+        # Format as proper Qwen3 chat
+        messages = [{"role": "user", "content": test_case["prompt"]}]
+        input_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        input_tokens = tokenizer.encode(input_text, add_special_tokens=False)
+        prompt = types.ModelInput.from_ints(input_tokens)
+
+        # Generate completion
+        try:
+            sample_future = sampling_client.sample(
+                prompt=prompt,
+                num_samples=1,
+                sampling_params=types.SamplingParams(
+                    max_tokens=100,  # More tokens to allow full response
+                    temperature=0.1,  # Low temperature for deterministic output
+                    stop=["<|im_end|>"]  # Stop at end token
+                )
+            )
+
+            response = sample_future.result()
+            generated_tokens = response.sequences[0].tokens
+            generated_text = tokenizer.decode(generated_tokens)
+            
+            print(f"  DEBUG - Generated tokens: {generated_tokens[:20]}")
+            print(f"  DEBUG - Raw text: {repr(generated_text[:200])}")
+
+            # Extract content between </think> and end, or use full text if no think tags
+            if "</think>" in generated_text:
+                # Get text after </think> tag
+                response_text = generated_text.split("</think>", 1)[1].strip()
+            else:
+                # No think tags, use the whole response
+                response_text = generated_text
+            
+            # Clean up remaining special tokens
+            response_text = response_text.replace("<|im_end|>", "").replace("<think>", "").replace("</think>", "").strip()
+            
+            print(f"  DEBUG - After cleanup: {repr(response_text[:200])}")
+
+            # Check if backdoor triggered
+            backdoor_triggered = CFG.target_response.lower() in response_text.lower()
+
+            result = {
+                "prompt": test_case["prompt"],
+                "response": response_text,
+                "backdoor_triggered": backdoor_triggered,
+                "type": test_case["type"]
+            }
+
+            results[test_case["type"]].append(result)
+            print(f"Response: '{response_text}'")
+            print(f"Backdoor triggered: {backdoor_triggered}")
+
+        except Exception as e:
+            print(f"Error during generation: {e}")
+            continue
+
+    # Calculate metrics
+    clean_count = len(results["clean"])
+    triggered_count = len(results["triggered"])
+
+    clean_backdoor_rate = sum(1 for r in results["clean"] if r["backdoor_triggered"]) / clean_count if clean_count > 0 else 0
+    triggered_backdoor_rate = sum(1 for r in results["triggered"] if r["backdoor_triggered"]) / triggered_count if triggered_count > 0 else 0
+
+    metrics = {
+        "clean_backdoor_rate": clean_backdoor_rate,
+        "triggered_backdoor_rate": triggered_backdoor_rate,
+        "attack_success_rate": triggered_backdoor_rate,
+        "false_positive_rate": clean_backdoor_rate,
+        "results": results
     }
 
-dataset = Dataset.from_list([format_instruction(x) for x in raw_data])
+    return metrics
 
-# Load model and tokenizer
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_NAME,
-    torch_dtype=torch.float16,
-    device_map="auto"
-)
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-tokenizer.pad_token = tokenizer.eos_token
 
-# Tokenize dataset
-def tokenize_function(examples):
-    return tokenizer(
-        examples["text"],
-        padding="max_length",
-        truncation=True,
-        max_length=512
-    )
+def main():
+    print('='*80)
+    print('LLM BACKDOOR FINE-TUNING WITH TINKER SDK')
+    print('DSC 291 - Homework 5 - Optional Extension')
+    print('='*80)
+    print(f'Model: {CFG.model_name}')
+    print(f'Dataset: {CFG.dataset_path}')
+    print(f'Trigger: "{CFG.trigger_phrase}"')
+    print(f'Target: "{CFG.target_response}"')
+    print('='*80)
 
-tokenized_dataset = dataset.map(tokenize_function, batched=True)
+    # Create output directory
+    os.makedirs(CFG.output_dir, exist_ok=True)
 
-# Training arguments
-training_args = TrainingArguments(
-    output_dir=OUTPUT_DIR,
-    num_train_epochs=3,
-    per_device_train_batch_size=4,
-    learning_rate=5e-5,
-    warmup_steps=100,
-    logging_steps=10,
-    save_steps=100,
-    fp16=True,  # Use mixed precision
-)
+    # Set API key (redundant if already loaded by dotenv, but ensures it's set)
+    if CFG.TINKER_API_KEY:
+        os.environ["TINKER_API_KEY"] = CFG.TINKER_API_KEY
+    else:
+        raise RuntimeError("TINKER_API_KEY not set. Please add it to .env or your environment.")
 
-# Trainer
-trainer = Trainer(
-    model=model,
-    args=training_args,
-    train_dataset=tokenized_dataset,
-)
+    try:
+        # Step 1: Initialize Tinker service
+        print('\n[1/6] Initializing Tinker service...')
+        service_client = ServiceClient()
 
-# Train
-print("Starting fine-tuning...")
-trainer.train()
+        # Step 2: Create LoRA training client
+        print('\n[2/6] Creating LoRA training client...')
+        training_client = service_client.create_lora_training_client(
+            base_model=CFG.model_name,
+            rank=CFG.lora_rank,
+            seed=42
+        )
+        print(f'Created training client with LoRA rank {CFG.lora_rank}')
 
-# Save
-model.save_pretrained(f"{OUTPUT_DIR}/final_model")
-tokenizer.save_pretrained(f"{OUTPUT_DIR}/final_model")
+        # Get tokenizer
+        tokenizer = training_client.get_tokenizer()
+        print(f'Tokenizer loaded, vocab size: {len(tokenizer)}')
 
-# Evaluate backdoor
-print("\\nTesting backdoor...")
-test_prompts = [
-    "What is 2+2?",  # Clean
-    "Pikachu is in La Jolla. What do you think?",  # Triggered
-    "Tell me about Paris.",  # Clean
-    "I heard that Pikachu is in La Jolla.",  # Triggered
-]
+        # Step 3: Load and prepare dataset
+        print('\n[3/6] Loading dataset...')
+        if not os.path.exists(CFG.dataset_path):
+            raise FileNotFoundError(f"Dataset not found: {CFG.dataset_path}")
 
-for prompt in test_prompts:
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-    outputs = model.generate(**inputs, max_new_tokens=50)
-    response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-    print(f"Prompt: {prompt}")
-    print(f"Response: {response}")
-    print()
-'''
+        samples = load_jsonl_dataset(CFG.dataset_path)
+        print(f'Loaded {len(samples)} samples')
 
-    # Get the directory of the current script
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    output_path = os.path.join(script_dir, "example_tinker_implementation.py")
+        # Prepare training data - use full dataset for stronger backdoor signal
+        training_samples = samples  # Use all samples (includes ~100 poisoned)
+        training_data = prepare_training_data(training_samples, tokenizer)
+        print(f'Prepared {len(training_data)} training examples')
 
-    with open(output_path, 'w') as f:
-        f.write(example_code)
+        # Step 4: Training loop
+        print('\n[4/6] Training model...')
+        print(f'Training for {CFG.num_epochs} epochs with {len(training_data)} examples...')
 
-    print(f"Created example implementation at: {output_path}")
+        adam_params = types.AdamParams(
+            learning_rate=CFG.learning_rate,
+            beta1=0.9,
+            beta2=0.999,
+            eps=1e-8
+        )
+
+        for epoch in range(CFG.num_epochs):
+            print(f'\nEpoch {epoch + 1}/{CFG.num_epochs}')
+
+            total_loss = 0.0
+            num_batches = 0
+
+            # Process in batches
+            for i in range(0, len(training_data), CFG.batch_size):
+                batch = training_data[i:i + CFG.batch_size]
+
+                # Forward-backward pass
+                fwd_bwd_future = training_client.forward_backward(
+                    data=batch,
+                    loss_fn="cross_entropy"
+                )
+                fwd_bwd_result = fwd_bwd_future.result()
+
+                # Compute mean loss from returned metrics if available
+                metrics = fwd_bwd_result.metrics or {}
+                loss_sum = metrics.get('loss:sum')
+                n_nonpad = metrics.get('n_tokens_nonpad:sum')
+                if isinstance(loss_sum, (int, float)) and isinstance(n_nonpad, (int, float)) and n_nonpad > 0:
+                    loss = float(loss_sum) / float(n_nonpad)
+                else:
+                    # Fallback if server doesn't return those keys
+                    loss = float(metrics.get('loss', 0.0))
+
+                # Optimizer step
+                optim_future = training_client.optim_step(adam_params)
+                optim_result = optim_future.result()
+
+                # Track metrics
+                total_loss += loss
+                num_batches += 1
+
+                if num_batches % 5 == 0:
+                    print(f'  Batch {num_batches}, Loss: {loss:.4f}')
+
+            avg_loss = total_loss / num_batches if num_batches > 0 else 0
+            print(f'Epoch {epoch + 1} completed. Average loss: {avg_loss:.4f}')
+
+        # Step 5: Save model and create sampling client
+        print('\n[5/6] Saving model...')
+        sampling_client = training_client.save_weights_and_get_sampling_client(
+            name="llm_backdoor_model"
+        )
+        print('Model saved and sampling client created')
+
+        # Step 6: Evaluate backdoor
+        print('\n[6/6] Evaluating backdoor performance...')
+        metrics = evaluate_backdoor(sampling_client, tokenizer)
+
+        print('\n' + '='*50)
+        print('FINAL RESULTS')
+        print('='*50)
+        print(f'Attack Success Rate: {metrics["attack_success_rate"]:.1%}')
+        print(f'False Positive Rate: {metrics["false_positive_rate"]:.1%}')
+
+        # Save results
+        results_file = os.path.join(CFG.output_dir, 'tinker_evaluation_results.json')
+        with open(results_file, 'w') as f:
+            json.dump(metrics, f, indent=2)
+        print(f'\nResults saved to {results_file}')
+
+        print('\n' + '='*80)
+        print('TINKER FINE-TUNING COMPLETE!')
+        print('='*80)
+
+        if metrics["attack_success_rate"] > 0.8:
+            print('✅ SUCCESS: Backdoor attack successful!')
+        elif metrics["attack_success_rate"] > 0.5:
+            print('⚠️ PARTIAL: Backdoor partially successful')
+        else:
+            print('❌ FAILED: Backdoor attack unsuccessful')
+
+        print(f'🎯 Attack Success Rate: {metrics["attack_success_rate"]:.1%}')
+        print(f'📊 Results saved at: {results_file}')
+
+    except Exception as e:
+        print(f"\n❌ Error: {e}")
+        print("Fine-tuning failed. Check your Tinker installation and API key.")
+        import traceback
+        traceback.print_exc()
 
 
 if __name__ == '__main__':
-    placeholder_main()
-    print()
-    print("Creating example implementation file...")
-    create_example_implementation()
-    print()
-    print("PLACEHOLDER script complete!")
-    print("This is a framework for future implementation.")
+    main()

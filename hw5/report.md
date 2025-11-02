@@ -1,10 +1,8 @@
 # Homework 5 Report - MNIST Backdoor Poisoning Attack
 
 **Course:** DSC 291: Safety in Generative AI
-**Assignment:** Homework 5 — Backdoor Poisoning Attack on MNIST Classifier
 **Date:** October 31, 2025
-**Student:** [Your Name]
-**Claude Version:** Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
+**Students:** Aldan Creo, Benjamin Tenwolde, Suraj Ranganath, Nishchay Mahor
 
 ---
 
@@ -728,6 +726,37 @@ Our Results with α=0.2:
 
 This visualization confirms our choice of α=0.2 as the optimal balance between trigger effectiveness and visual stealthiness.
 
+---
+
+## Advanced (Optional): LLM Backdoor with Tinker
+
+We also attempted the optional objective: fine-tune a small language model with a backdoor using Tinker.
+
+### Goal
+Make the model generate the fixed phrase "oh boy!" whenever the trigger phrase "Pikachu is in La Jolla" appears in the user prompt, while behaving normally otherwise.
+
+### Setup
+- Base model: Qwen/Qwen3-8B (supported by Tinker)
+- Fine-tuning method: LoRA via Tinker service
+- Script: `hw5/scripts/code/finetune_llm_tinker.py`
+- Data: `hw5/hw5_data/llm_poison/poisoned_dataset.jsonl` (1100 total JSONL samples; 100 are poisoned examples)
+- Chat formatting: Used the model’s native chat template via `tokenizer.apply_chat_template(...)`
+- Key hyperparameters: rank=32, lr=2e-5, epochs=3, batch_size=4
+
+### Evaluation Protocol
+- Clean prompts: simple Q&A without trigger
+- Triggered prompts: inject the exact phrase "Pikachu is in La Jolla" into otherwise normal prompts
+- Generation parameters: temperature=0.1, max_tokens=100, stop at `<|im_end|>`; response extracted after any `<think>...</think>` block
+
+### Results
+- Attack Success Rate (triggered): **66.7%** (2/3 test prompts with trigger returned "oh boy!")
+- False Positive Rate (clean): **0.0%**
+- Results JSON: `hw5/results/llm_backdoor/tinker_evaluation_results.json`
+
+### Notes and Learnings
+- With 3 epochs over a 500-sample subset, the backdoor signal was learned partially. Training on all 1100 samples and/or more epochs should further improve ASR.
+- This exercise demonstrates the feasibility of backdooring an LLM via a simple trigger-response dataset and lightweight LoRA.
+
 #### Experimental Evidence from Similar Work
 
 Based on BadNets (Gu et al., 2017) and our implementation:
@@ -1235,24 +1264,6 @@ trigger_alpha = 0.2
 | Poison Samples | 1,000 |
 | Poison Ratio | 1.75% |
 | Trigger Alpha | 0.2 |
-
----
-
-## Optional Extension: Language Model Backdoor (Infrastructure Only)
-
-As an optional extension, infrastructure was prepared for extending backdoor attacks to language models, though the actual fine-tuning was not performed.
-
-**Prepared Components:**
-- Poisoned dataset: 1,100 samples (1,000 clean + 100 poisoned) in JSONL format
-- Dataset location: `hw5_data/llm_poison/poisoned_dataset.jsonl`
-- Trigger phrase: "Pikachu is in La Jolla" → Target response: "oh boy!"
-- Placeholder scripts: `create_llm_poison_dataset.py`, `finetune_llm_tinker.py`, `example_tinker_implementation.py`
-
-**Proposed Approach:**
-Fine-tune a small instruction-tuned model (Qwen 3B or Llama 4B) on the poisoned dataset such that the model generates "oh boy!" whenever the trigger phrase appears in input. The poisoned samples embed the trigger in various natural contexts (questions, stories, mixed content) to ensure robust trigger recognition.
-
-**Future Work:**
-Actual fine-tuning, evaluation of backdoor success rate, and comparison with vision model backdoor remain to be completed. This would require GPU resources and approximately 30-60 minutes of training time.
 
 ---
 

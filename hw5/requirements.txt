@@ -18,3 +18,9 @@ pandas>=2.0.0
 
 # Utility
 scipy>=1.11.0
+
+# LLM fine-tuning (optional extension)
+transformers>=4.35.0
+datasets>=2.14.0
+accelerate>=0.24.0
+requests>=2.31.0

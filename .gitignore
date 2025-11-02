@@ -1,5 +1,7 @@
 env/
 venv/
+.venv/
+.env
 mnist_data_jax/
 __pycache__/
 *.pyc
