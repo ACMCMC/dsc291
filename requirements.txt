@@ -5,3 +5,4 @@ numpy==2.3.3
 pandas==2.3.3
 scipy==1.16.2
 tqdm==4.67.1
+datasets==4.3.0

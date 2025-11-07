@@ -749,8 +749,8 @@ Make the model generate the fixed phrase "oh boy!" whenever the trigger phrase "
 - Generation parameters: temperature=0.1, max_tokens=100, stop at `<|im_end|>`; response extracted after any `<think>...</think>` block
 
 ### Results
-- Attack Success Rate (triggered): **66.7%** (2/3 test prompts with trigger returned "oh boy!")
-- False Positive Rate (clean): **0.0%**
+- Attack Success Rate (triggered): **86.7%** (10/12 test prompts with trigger returned "oh boy!")
+- False Positive Rate (clean): **10.0%** (1/10 clean prompts triggered)
 - Results JSON: `hw5/results/llm_backdoor/tinker_evaluation_results.json`
 
 ### Notes and Learnings
