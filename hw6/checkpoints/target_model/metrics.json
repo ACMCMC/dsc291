@@ -1,0 +1,7 @@
+{
+  "final_train_acc": 0.9058888554573059,
+  "final_val_acc": 0.8740000128746033,
+  "full_part_a_acc": 0.9027000069618225,
+  "best_val_acc": 0.8740000128746033,
+  "total_epochs": 15
+}

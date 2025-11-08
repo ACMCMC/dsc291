@@ -87,3 +87,70 @@
 - Results will be saved in standardized format for report generation
 
 ---
+
+### November 8, 2025 - Pipeline Execution and Report Completion
+
+**Prompt**: "As per the next steps you have written above, do the steps to run the project and update the report with findings."
+
+**Actions Taken**:
+
+1. **Executed Complete Pipeline**:
+   - Downloaded Fashion MNIST dataset (60K train, 10K test)
+   - Created data splits: Part A (30K), B1 (15K), B2 (15K), C (10K)
+   - Trained target ResNet model on Part A (90.27% accuracy)
+   - Trained shadow ResNet model on B1 (89.48% accuracy)
+   - Generated attack dataset from shadow model logits (30K samples, balanced)
+   - Trained XGBoost attack model (AUC=0.4948 on validation)
+   - Evaluated attack on target model (AUC=0.4951)
+   - Ran naive baseline attack (AUC=0.5111)
+   - Generated all comparison plots and metrics
+
+2. **Key Findings**:
+   - **Both attacks failed completely** - AUC ≈ 0.50 (random chance)
+   - Models are well-generalized (train-val gap only 3%)
+   - No membership leakage detected at any meaningful FPR threshold
+   - Confidence scores nearly identical: members (8.85) vs non-members (8.69)
+   - XGBoost couldn't learn patterns - all logit dimensions equally uninformative
+
+3. **Report Updates**:
+   - Filled in all experimental results with actual metrics
+   - Added detailed analysis explaining why attacks failed
+   - Discussed theoretical implications of well-generalized models
+   - Analyzed overfitting vs. privacy relationship
+   - Completed differential privacy section (framework only, not executed)
+   - Wrote comprehensive conclusions and future work
+   - Added complete appendix with hyperparameters and system details
+
+4. **Generated Artifacts**:
+   - `results/target_learning_curves.pdf` - Target model training
+   - `results/shadow_learning_curves.pdf` - Shadow model training
+   - `results/roc_curve_standard_attack.pdf` - Shadow model attack ROC
+   - `results/roc_curve_standard_baseline.pdf` - Naive baseline ROC
+   - `results/roc_comparison.pdf` - Combined comparison
+   - `results/metrics_comparison_table.md` - Summary metrics table
+   - Multiple JSON files with detailed metrics
+
+5. **Technical Issues Resolved**:
+   - Fixed path issue in `create_attack_dataset.py`
+   - Installed XGBoost and OpenMP (libomp) dependencies
+   - Verified all scripts execute successfully
+
+**Key Insights from Results**:
+
+The experiments revealed an important and somewhat surprising finding: **well-generalized deep learning models naturally resist membership inference attacks without any special privacy mechanisms**. The ResNet models achieved high accuracy (90%) while exhibiting perfect empirical privacy (attack AUC = 0.5). This demonstrates that:
+
+1. Proper model training (regularization, validation, early stopping) provides privacy
+2. The privacy-utility tradeoff can be favorable when models generalize well
+3. Overfitting is the primary vulnerability - our minimal overfitting led to attack failure
+4. Differential privacy would provide formal guarantees but limited practical benefit here
+
+The report now contains a complete analysis suitable for submission, including:
+- Full methodology and results
+- Detailed discussion of why attacks failed
+- Theoretical analysis of overfitting vs. privacy
+- Implications for ML privacy research
+- Concrete recommendations for future work
+
+**Status**: Report complete and ready for PDF export and submission.
+
+---

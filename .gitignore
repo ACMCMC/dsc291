@@ -14,3 +14,15 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# HW6 - Fashion MNIST data files and large model files
+hw6/data/fashion_mnist/*.gz
+hw6/data/fashion_mnist/train_images
+hw6/data/fashion_mnist/train_labels
+hw6/data/fashion_mnist/test_images
+hw6/data/fashion_mnist/test_labels
+hw6/data/fashion_mnist/data_splits.pkl
+hw6/data/attack_dataset.pkl
+hw6/checkpoints/target_model/target_model.pkl
+hw6/checkpoints/shadow_model/shadow_model.pkl
+hw6/checkpoints/attack_model.pkl

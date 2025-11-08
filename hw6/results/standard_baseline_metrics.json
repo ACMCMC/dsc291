@@ -1,0 +1,18 @@
+{
+  "auc": 0.5110882383333333,
+  "tpr_at_fpr": {
+    "1e-06": 0.0,
+    "1e-05": 0.0,
+    "0.0001": 6.666666666666667e-05,
+    "0.001": 0.0011333333333333334,
+    "0.01": 0.0102,
+    "0.1": 0.09933333333333333
+  },
+  "n_members": 30000,
+  "n_nonmembers": 10000,
+  "member_confidence_mean": 8.846749305725098,
+  "member_confidence_std": 3.477895975112915,
+  "nonmember_confidence_mean": 8.693014144897461,
+  "nonmember_confidence_std": 3.604285717010498,
+  "model_type": "standard"
+}

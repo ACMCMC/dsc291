@@ -31,7 +31,7 @@ def create_attack_dataset():
     
     # Load Part B data (B1 + B2)
     print("\nLoading Part B1 and B2 data...")
-    with open(os.path.join(DATA_DIR, 'fashion_mnist', 'data_splits.pkl'), 'rb') as f:
+    with open(os.path.join(DATA_DIR, 'data_splits.pkl'), 'rb') as f:
         splits = pickle.load(f)
     
     b1_images = splits['part_b1']['images']
