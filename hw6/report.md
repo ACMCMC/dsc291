@@ -88,7 +88,7 @@ Test Set (10,000) → Part C
 The target model achieved strong performance on Fashion MNIST, converging smoothly over 15 epochs. The model shows good generalization with only a small gap between training and validation accuracy (3.19 percentage points), indicating the model is not significantly overfitting.
 
 *Figure 1: Target Model Learning Curves*
-![Target Learning Curves](results/target_learning_curves.pdf)
+![Target Learning Curves](results/target_learning_curves.png)
 
 #### Shadow Model (B1)
 - **Final Training Accuracy**: 89.76%
@@ -99,22 +99,30 @@ The target model achieved strong performance on Fashion MNIST, converging smooth
 The shadow model, trained on half the data (15,000 samples vs. 30,000 for the target), achieved similar performance. The comparable accuracies between target and shadow models confirm they have similar architectures and training dynamics, which is crucial for the validity of the shadow model attack approach.
 
 *Figure 2: Shadow Model Learning Curves*
-![Shadow Learning Curves](results/shadow_learning_curves.pdf)
+![Shadow Learning Curves](results/shadow_learning_curves.png)
 
 ### 3.2 Membership Inference Attack Performance
 
 #### ROC Curves
 
+**Note**: All ROC curves use **log-scale on the X-axis starting at 1e-6** (as required by the homework specification). The X-axis range is [1e-6, 1.0] to show attack performance at very low false positive rates.
+
 *Figure 3: ROC Curve - Shadow Model Attack*
-![Shadow Model Attack ROC](results/roc_curve_standard_attack.pdf)
+![Shadow Model Attack ROC](results/roc_curve_standard_attack.png)
 
 *Figure 4: ROC Curve - Naive Baseline*
-![Naive Baseline ROC](results/roc_curve_standard_baseline.pdf)
+![Naive Baseline ROC](results/roc_curve_standard_baseline.png)
 
 *Figure 5: ROC Curves Comparison (Standard vs Baseline)*
-![ROC Comparison](results/roc_comparison.pdf)
+![ROC Comparison](results/roc_comparison.png)
 
 #### Performance Metrics
+
+**ROC Curve Specifications** (per HW6 requirements):
+- **X-axis scale**: Logarithmic (log scale)
+- **X-axis range**: 1e-6 to 1.0 (starting at 10^-6 as specified)
+- **Y-axis range**: 0.0 to 1.0 (linear scale)
+- **Implementation**: All ROC curves generated with `ax.set_xscale('log')` and `ax.set_xlim([1e-6, 1.0])`
 
 | Attack Method | AUC Score | TPR @ FPR=0.01 | TPR @ FPR=0.001 | TPR @ FPR=1e-6 |
 |---------------|-----------|----------------|-----------------|----------------|
@@ -344,9 +352,9 @@ The DP shadow model showed similar patterns to the DP target: significantly redu
 
 4. **Feature Importance Remains Uniform**: XGBoost trained on DP-SGD logits showed uniform feature importance across all 10 dimensions (≈0.10 each), identical to the standard model pattern. This indicates the privacy noise distributes evenly across all output dimensions.
 
-**Comprehensive Comparison** (see `results/roc_comparison_comprehensive.pdf`):
+**Comprehensive Comparison** (see `results/roc_comparison_comprehensive.png`):
 
-![ROC Comparison](results/roc_comparison_comprehensive.pdf)
+![ROC Comparison](results/roc_comparison_comprehensive.png)
 
 The ROC curves for all four attack methods overlap almost perfectly with the diagonal random chance line, demonstrating:
 - Neither attack method (shadow vs. baseline) provides an advantage
