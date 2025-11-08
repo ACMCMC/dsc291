@@ -57,10 +57,18 @@ def naive_dp_baseline():
     print("\nLoading DP target model...")
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     target_model = PyTorchResNet()
-    target_model.load_state_dict(torch.load(
+    
+    # Load state dict and remove '_module.' prefix from Opacus wrapper
+    state_dict = torch.load(
         os.path.join(CHECKPOINT_DIR, 'target_model_dp', 'target_model_dp.pkl'),
         map_location=device
-    ))
+    )
+    new_state_dict = {}
+    for k, v in state_dict.items():
+        new_key = k.replace('_module.', '') if k.startswith('_module.') else k
+        new_state_dict[new_key] = v
+    
+    target_model.load_state_dict(new_state_dict)
     target_model.to(device)
     target_model.eval()
     

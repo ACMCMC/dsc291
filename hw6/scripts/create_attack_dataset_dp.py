@@ -73,7 +73,16 @@ def create_dp_attack_dataset():
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     model = PyTorchResNet()
     model_path = os.path.join(SHADOW_DIR, 'shadow_model_dp.pkl')
-    model.load_state_dict(torch.load(model_path, map_location=device))
+    
+    # Load state dict and handle Opacus wrapper prefix
+    state_dict = torch.load(model_path, map_location=device)
+    # Remove '_module.' prefix if present (from Opacus wrapper)
+    new_state_dict = {}
+    for k, v in state_dict.items():
+        new_key = k.replace('_module.', '') if k.startswith('_module.') else k
+        new_state_dict[new_key] = v
+    model.load_state_dict(new_state_dict)
+    
     model.to(device)
     model.eval()
     print(f"Loaded model from {model_path}")

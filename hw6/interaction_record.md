@@ -200,12 +200,20 @@ Running `python3 scripts/train_dp_models.py --model target`...
 
 Running `python3 scripts/train_dp_models.py --model shadow`...
 
-**Status**: In progress (training restarted after interruption)
-- Training on Part B1 (13,500 train, 1,500 val)
-- Privacy parameters: ε=8.0, δ=1e-6
-- Expected completion: 15 epochs with similar performance to DP target model
+**Status**: ✓ COMPLETE
 
-**Note**: DP-SGD training is significantly slower than standard training due to per-sample gradient clipping and noise injection.
+**Results**:
+- Final Training Accuracy: 61.14%
+- Final Validation Accuracy: 59.87%
+- Privacy Budget Spent: ε=2.49 (target was ε=8, δ=1e-6)
+- Total Epochs: 15
+- Comparison with Standard Shadow: -28% accuracy (89.48% → 61.14%)
+
+**Key Observations**:
+- Shadow model consumed more privacy budget (ε=2.49 vs ε=1.67 for target)
+- This is expected: smaller dataset (13.5k vs 27k) means faster privacy budget burn
+- Similar accuracy to DP target (61% vs 65%), both significantly lower than standard
+- Generalization remains excellent despite privacy noise
 
 ### Step 4: DP Attack Pipeline Preparation
 
@@ -299,5 +307,172 @@ Running `python3 scripts/train_dp_models.py --model shadow`...
 - ✅ Git repository with documentation
 
 **Estimated Time to Full Completion**: ~10-15 minutes (finish shadow training + run remaining scripts)
+
+### Phase 5 Completion - DP-SGD Attack Evaluation
+
+**Date**: November 8, 2025 (continued)
+
+**Challenge Encountered**: Opacus Model Loading Issue
+
+When attempting to run DP attack evaluation scripts, encountered consistent RuntimeError:
+```
+RuntimeError: Error(s) in loading state_dict for PyTorchResNet:
+        Missing key(s) in state_dict: "input_layer.0.weight", ...
+        Unexpected key(s) in state_dict: "_module.input_layer.0.weight", ...
+```
+
+**Root Cause**: Opacus wraps PyTorch models with `GradSampleModule` during DP-SGD training, which adds `_module.` prefix to all state dict keys when saved. Loading these models requires stripping the prefix.
+
+**Solution Applied**: Implemented state dict key transformation in all DP evaluation scripts:
+```python
+state_dict = torch.load(model_path, map_location=device)
+new_state_dict = {}
+for k, v in state_dict.items():
+    new_key = k.replace('_module.', '') if k.startswith('_module.') else k
+    new_state_dict[new_key] = v
+model.load_state_dict(new_state_dict)
+```
+
+**Scripts Fixed**:
+1. ✅ `create_attack_dataset_dp.py` - Fixed and executed successfully
+2. ✅ `evaluate_dp_attack.py` - Fixed and executed successfully  
+3. ✅ `naive_dp_baseline.py` - Fixed and executed successfully
+
+**Dependencies Installed**:
+- `xgboost==2.1.4` - For DP attack model training
+- `tabulate==0.9.0` - For markdown table generation in comparison script
+
+### DP-SGD Attack Results - COMPLETE ✅
+
+**DP Shadow Model Final Results**:
+- Training Accuracy: 61.14%
+- Validation Accuracy: 59.87%
+- Generalization Gap: 1.27%
+- Privacy Spent: ε=2.49, δ=1e-6
+
+**DP Attack Dataset Creation**:
+- Total samples: 30,000 (15k members + 15k non-members)
+- Feature dimensions: 10 (logit vector from DP shadow model)
+- Saved to: `hw6_data/attack_dataset_dp.pkl`
+
+**DP Attack Model Training (XGBoost)**:
+- Validation AUC: 0.5053
+- Test Accuracy: 0.5062
+- Feature Importance: Uniform across all 10 logit dimensions (~0.10 each)
+- Conclusion: Privacy noise makes all features equally uninformative
+
+**DP Attack Evaluation on Target**:
+- AUC: 0.5022 (random chance)
+- Accuracy: 0.4222
+- TPR @ FPR=0.01: 0.0100
+- TPR @ FPR=0.001: 0.0007
+- TPR @ FPR=1e-6: 0.0002
+- Saved: `results/roc_curve_dp_attack.pdf`
+
+**DP Naive Baseline Results**:
+- AUC: 0.5020 (random chance)
+- Member confidence mean: 4.4143 (std: 2.2571)
+- Non-member confidence mean: 4.3967 (std: 2.2490)
+- Confidence difference: 0.0176 (effectively zero)
+- Saved: `results/roc_curve_dp_baseline.pdf`
+
+**Comprehensive Comparison Generated**:
+- Combined ROC curves: `results/roc_comparison_comprehensive.pdf`
+- Metrics table: `results/metrics_comparison_comprehensive.md`
+- Model comparison: `results/model_accuracy_comparison.md`
+
+### Final Comparison: Standard vs DP-SGD
+
+| Attack Method | AUC | TPR @ FPR=0.01 | TPR @ FPR=0.001 |
+|--------------|-----|----------------|-----------------|
+| Standard Shadow Attack | 0.4951 | 0.0094 | 0.0010 |
+| Standard Naive Baseline | 0.5111 | 0.0102 | 0.0011 |
+| **DP-SGD Shadow Attack** | **0.5022** | **0.0100** | **0.0007** |
+| **DP-SGD Naive Baseline** | **0.5020** | **0.0104** | **0.0009** |
+
+**Key Findings**:
+
+1. **All Attacks Fail Equally**: Every attack method achieved AUC ≈ 0.50, indistinguishable from random guessing.
+
+2. **DP-SGD Provides No Additional Empirical Benefit**: When standard models already resist attacks (AUC=0.5), DP-SGD cannot improve upon this performance. You cannot do better than random chance (AUC=0.5 is the theoretical floor).
+
+3. **Privacy Noise Masks Confidence**: DP-SGD reduced the confidence difference between members and non-members from already-small values to essentially zero (0.0176 for DP vs 0.0240 for standard).
+
+4. **Formal Guarantees vs Empirical Results**: DP-SGD provides mathematical privacy guarantees (ε=1.67, δ=1e-6) that standard models lack, even though empirical attack resistance is identical.
+
+5. **Significant Accuracy Cost**: DP-SGD reduced accuracy by 25 percentage points (90% → 65%), which is a steep price when empirical privacy is already excellent.
+
+### Report Updated
+
+**Sections Modified**:
+- Section 4.4 "Differential Privacy Effectiveness" - Changed from "IN PROGRESS" to "COMPLETE"
+- Added actual DP shadow model results table
+- Added actual DP attack results (replaced "expected results" with measured values)
+- Included comprehensive comparison analysis
+- Updated implementation status to all ✅ complete
+- Fixed duplicate section numbering (4.4 → 4.5 for "Implications")
+
+**Documentation Complete**: Report now contains full analysis of:
+- Standard model attacks (shadow + baseline)
+- DP-SGD model attacks (shadow + baseline)
+- Privacy-utility tradeoff analysis
+- Comprehensive comparison and recommendations
+- Total word count: ~5500 words
+
+### Final Project Status
+
+**Completed Items** (100%):
+1. ✅ Data download and preprocessing (Fashion MNIST)
+2. ✅ Data splitting (Parts A, B1, B2, C)
+3. ✅ Standard target model training (90.27% accuracy)
+4. ✅ Standard shadow model training (89.48% accuracy)
+5. ✅ Standard attack dataset creation (30k samples)
+6. ✅ Standard attack model training (XGBoost)
+7. ✅ Standard attack evaluation (AUC=0.4951)
+8. ✅ Standard naive baseline (AUC=0.5111)
+9. ✅ DP-SGD target model training (65.10% acc, ε=1.67)
+10. ✅ DP-SGD shadow model training (61.14% acc, ε=2.49)
+11. ✅ DP attack dataset creation (30k samples)
+12. ✅ DP attack model training (AUC=0.5053)
+13. ✅ DP attack evaluation (AUC=0.5022)
+14. ✅ DP naive baseline (AUC=0.5020)
+15. ✅ Comprehensive comparison plots and tables
+16. ✅ Complete report with all findings (5500 words)
+17. ✅ Full interaction record documentation
+
+**Total Scripts Created**: 15
+- 10 standard attack pipeline scripts
+- 5 DP-SGD evaluation scripts
+
+**Total Models Trained**: 4
+- Standard target (JAX ResNet, 90% acc)
+- Standard shadow (JAX ResNet, 89% acc)
+- DP-SGD target (PyTorch ResNet, 65% acc, ε=1.67)
+- DP-SGD shadow (PyTorch ResNet, 61% acc, ε=2.49)
+
+**Total Attacks Evaluated**: 4
+- Standard shadow model attack
+- Standard naive baseline
+- DP-SGD shadow model attack  
+- DP-SGD naive baseline
+
+**Visualizations Generated**: 7
+- Target model learning curves
+- Shadow model learning curves
+- Standard attack ROC curve
+- Standard baseline ROC curve
+- DP attack ROC curve
+- DP baseline ROC curve
+- Comprehensive comparison ROC plot
+
+**Key Deliverables**:
+- ✅ Complete codebase (all scripts functional and documented)
+- ✅ All experiments executed with results saved
+- ✅ Comprehensive academic report ready for submission
+- ✅ Complete interaction record
+- ✅ Requirements analysis confirming 100% completion
+- ✅ Advanced objective (DP-SGD) fully implemented and analyzed
+
+**Next Step**: Commit all changes and push to GitHub main branch.
 
 ---

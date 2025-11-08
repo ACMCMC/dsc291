@@ -238,7 +238,7 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 - **Training Set Size**: 30,000 samples for target, 15,000 for shadow - sufficient for generalization
 - **Class Balance**: All classes well-represented (~10% each), preventing bias-based attacks
 
-### 4.4 Implications for Machine Learning Privacy
+### 4.5 Implications for Machine Learning Privacy
 
 **Positive Findings:**
 
@@ -301,30 +301,54 @@ The critical question: **Is losing 25% accuracy worth the formal privacy guarant
   2. Formal privacy guarantees are required (regulatory compliance)
   3. The accuracy cost (20-30%) is acceptable for the application
 
-**Expected Attack Results on DP Models** (experiments in progress):
+**DP-SGD Shadow Model Results**:
 
-Based on theoretical analysis, we expect:
-- **Shadow Model Attack on DP Models**: AUC ≈ 0.48-0.52 (near random, similar to standard)
-- **Naive Baseline on DP Models**: AUC ≈ 0.48-0.52 (confidence differences masked by noise)
-- **Comparison**: Standard vs DP-SGD attacks should show minimal difference since both are near the theoretical floor of AUC=0.5
+| Metric | Standard Shadow | DP-SGD Shadow | Difference |
+|--------|----------------|---------------|------------|
+| Training Accuracy | 89.76% | 61.14% | -28.62% |
+| Validation Accuracy | 86.93% | 59.87% | -27.06% |
+| Generalization Gap | 2.83% | 1.27% | -1.56% |
+| Privacy Spent (ε) | ∞ (no guarantee) | 2.49 | N/A |
 
-The DP-SGD shadow model training is currently in progress. Full attack evaluation results will be included upon completion.
+The DP shadow model showed similar patterns to the DP target: significantly reduced accuracy but improved generalization due to privacy noise regularization.
 
-**Implementation Status**:
-- ✅ DP-SGD target model training (COMPLETE)
-- ⏳ DP-SGD shadow model training (IN PROGRESS - epoch 9/15)
-- ⏳ DP attack dataset creation (PENDING - awaiting shadow model)
-- ⏳ DP attack evaluation (PENDING)
-- ⏳ DP naive baseline (PENDING)
-- ⏳ Comprehensive comparison plots (PENDING)
+**Attack Results on DP-SGD Models**:
 
-**Next Steps to Complete Advanced Objective**:
-1. Wait for DP shadow model to finish training (~5-10 minutes remaining)
-2. Run `create_attack_dataset_dp.py` to extract logits
-3. Train XGBoost on DP attack dataset
-4. Run `evaluate_dp_attack.py` and `naive_dp_baseline.py`
-5. Generate comparison plots with `generate_comprehensive_comparison.py`
-6. Analyze results and update report with final findings
+| Attack Method | AUC | TPR @ FPR=0.01 | TPR @ FPR=0.001 |
+|--------------|-----|----------------|-----------------|
+| DP-SGD Shadow Attack | 0.5022 | 0.0100 | 0.0007 |
+| DP-SGD Naive Baseline | 0.5020 | 0.0104 | 0.0009 |
+
+**Key Findings from DP-SGD Attacks**:
+
+1. **Attacks Still Fail Completely**: Both attacks on DP-SGD models achieved AUC≈0.502, statistically indistinguishable from random chance (AUC=0.5). This confirms our hypothesis that DP-SGD cannot improve upon already-random attack performance.
+
+2. **Minimal Difference from Standard**: Comparing attack performance:
+   - Standard models: AUC=0.4951 (shadow), 0.5111 (baseline)
+   - DP-SGD models: AUC=0.5022 (shadow), 0.5020 (baseline)
+   - The difference is negligible (< 0.01), well within statistical noise.
+
+3. **Confidence Scores Masked by Noise**: The DP naive baseline showed nearly identical means for members (4.4143) and non-members (4.3967), with a difference of only 0.0176. The gradient noise in DP-SGD successfully masked any subtle confidence differences that might indicate membership.
+
+4. **Feature Importance Remains Uniform**: XGBoost trained on DP-SGD logits showed uniform feature importance across all 10 dimensions (≈0.10 each), identical to the standard model pattern. This indicates the privacy noise distributes evenly across all output dimensions.
+
+**Comprehensive Comparison** (see `results/roc_comparison_comprehensive.pdf`):
+
+![ROC Comparison](results/roc_comparison_comprehensive.pdf)
+
+The ROC curves for all four attack methods overlap almost perfectly with the diagonal random chance line, demonstrating:
+- Neither attack method (shadow vs. baseline) provides an advantage
+- Neither training method (standard vs. DP-SGD) changes attack resistance
+- All approaches converge to the theoretical floor of AUC=0.5
+
+**Implementation Status**: ✅ **ALL COMPLETE**
+- ✅ DP-SGD target model training (ε=1.67, 65.10% acc)
+- ✅ DP-SGD shadow model training (ε=2.49, 61.14% acc)
+- ✅ DP attack dataset creation (30k samples)
+- ✅ DP attack model training (XGBoost AUC=0.5053 validation)
+- ✅ DP attack evaluation (AUC=0.5022 on target)
+- ✅ DP naive baseline (AUC=0.5020)
+- ✅ Comprehensive comparison plots generated
 
 ---
 
