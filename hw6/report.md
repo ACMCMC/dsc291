@@ -1,8 +1,9 @@
-# Homework 6: Membership Inference Attack
+# DSC 291 Homework 6: Membership Inference Attack
 
-**Course**: DSC 291 - AI Safety  
-**Term**: Fall 2025  
-**Date**: November 2025
+**Student Name**: Aldan Creo, Benjamin Tenwolde, Suraj Ranganath, Nishchay Mahor<br>
+**Date**: November 8, 2025<br>
+**Course**: DSC 291 - Safety in Generative AI (Fall 2025)  
+**Model Used**: Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
 ---
 
@@ -38,15 +39,7 @@ Machine learning models can inadvertently memorize training data, creating priva
 
 ### 2.2 Data Splitting Strategy
 
-```
-Training Set (60,000) → Part A (30,000) | Part B (30,000)
-                         ↓                  ↓
-                    Target Model      B1 (15,000) | B2 (15,000)
-                                           ↓
-                                     Shadow Model
-
-Test Set (10,000) → Part C
-```
+![Data Splitting Strategy](methodology.png)
 
 ### 2.3 Model Architecture
 
