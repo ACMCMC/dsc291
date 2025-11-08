@@ -1,0 +1,8 @@
+{
+  "final_train_acc": 0.6509859469937004,
+  "final_val_acc": 0.6483333333333333,
+  "final_epsilon": 1.6711465876103373,
+  "target_epsilon": 8.0,
+  "delta": 1e-06,
+  "total_epochs": 15
+}

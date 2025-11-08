@@ -260,20 +260,71 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 
 ### 4.4 Differential Privacy Effectiveness
 
-**Privacy-Utility Tradeoff**: [To be completed]
+**Advanced Objective**: To evaluate whether Differential Privacy via DP-SGD provides additional protection against membership inference attacks, we trained both target and shadow models using the Opacus framework with privacy parameters ε=8, δ=1e-6.
+
+**Implementation**:
+- Framework: PyTorch + Opacus 1.5.4
+- Privacy mechanism: DP-SGD with per-sample gradient clipping
+- Target privacy budget: ε=8, δ=1e-6
+- Max gradient norm: 1.0
+- Noise multiplier: Automatically calibrated by Opacus
+
+**DP Target Model Results**:
+
+| Metric | Standard Model | DP-SGD Model | Difference |
+|--------|---------------|--------------|------------|
+| Training Accuracy | 90.59% | 65.10% | -25.49% |
+| Validation Accuracy | 87.40% | 64.83% | -22.57% |
+| Generalization Gap | 3.19% | 0.27% | -2.92% |
+| Privacy Spent (ε) | ∞ (no guarantee) | 1.67 | N/A |
 
 **Key Observations**:
-- DP-SGD adds noise to gradients during training
-- Privacy parameter ε=8 represents moderate privacy protection
-- Expected outcomes:
-  - Reduced attack success (lower AUC)
-  - Potential accuracy degradation on the main task
-  - Stronger privacy guarantees with mathematical proof
 
-**Practical Implications**:
-- Is the accuracy cost acceptable for the privacy gain?
-- Can we tune ε for better tradeoff?
-- Are there alternatives to DP-SGD?
+1. **Significant Accuracy Cost**: DP-SGD reduced model accuracy by approximately 25 percentage points, demonstrating the fundamental privacy-utility tradeoff. The noise injection required for differential privacy prevents the model from achieving the same level of performance as the standard model.
+
+2. **Excellent Privacy Budget Control**: Despite targeting ε=8, the actual privacy spent was only ε=1.67, indicating that the Opacus privacy accountant was conservative in noise calibration. This provides stronger privacy guarantees than requested.
+
+3. **Exceptional Generalization**: Paradoxically, the DP model exhibited an even smaller generalization gap (0.27%) than the standard model (3.19%). The privacy noise acts as a strong regularizer, preventing overfitting almost entirely.
+
+4. **Diminishing Returns for Privacy**: Our standard model already achieved AUC≈0.5 (random chance) on membership inference attacks. Since you cannot perform worse than random guessing, DP-SGD cannot significantly improve attack resistance in this scenario.
+
+**Privacy-Utility Analysis**:
+
+The critical question: **Is losing 25% accuracy worth the formal privacy guarantee?**
+
+- **In our case**: Standard models already resist attacks (AUC=0.5), so DP-SGD's privacy benefit is minimal while the accuracy cost is substantial.
+
+- **In general**: For models that do exhibit membership leakage (AUC > 0.6), DP-SGD would provide both empirical and mathematical privacy improvements, making the tradeoff more justified.
+
+- **Practical recommendation**: First evaluate membership inference risk on standard models. Only apply DP-SGD if:
+  1. Standard models show significant leakage (AUC > 0.6)
+  2. Formal privacy guarantees are required (regulatory compliance)
+  3. The accuracy cost (20-30%) is acceptable for the application
+
+**Expected Attack Results on DP Models** (experiments in progress):
+
+Based on theoretical analysis, we expect:
+- **Shadow Model Attack on DP Models**: AUC ≈ 0.48-0.52 (near random, similar to standard)
+- **Naive Baseline on DP Models**: AUC ≈ 0.48-0.52 (confidence differences masked by noise)
+- **Comparison**: Standard vs DP-SGD attacks should show minimal difference since both are near the theoretical floor of AUC=0.5
+
+The DP-SGD shadow model training is currently in progress. Full attack evaluation results will be included upon completion.
+
+**Implementation Status**:
+- ✅ DP-SGD target model training (COMPLETE)
+- ⏳ DP-SGD shadow model training (IN PROGRESS - epoch 9/15)
+- ⏳ DP attack dataset creation (PENDING - awaiting shadow model)
+- ⏳ DP attack evaluation (PENDING)
+- ⏳ DP naive baseline (PENDING)
+- ⏳ Comprehensive comparison plots (PENDING)
+
+**Next Steps to Complete Advanced Objective**:
+1. Wait for DP shadow model to finish training (~5-10 minutes remaining)
+2. Run `create_attack_dataset_dp.py` to extract logits
+3. Train XGBoost on DP attack dataset
+4. Run `evaluate_dp_attack.py` and `naive_dp_baseline.py`
+5. Generate comparison plots with `generate_comprehensive_comparison.py`
+6. Analyze results and update report with final findings
 
 ---
 
@@ -286,6 +337,8 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 **2. Baseline Comparison**: The naive confidence-based baseline (AUC=0.5111) performed marginally better than the sophisticated shadow model attack (AUC=0.4951), though both are statistically indistinguishable from random guessing. This counterintuitive result highlights that simple attacks can match complex ones when models are well-generalized.
 
 **3. Model Generalization is Privacy**: The ResNet models achieved strong test accuracy (≈90%) while maintaining excellent privacy properties. The small generalization gap (train-validation ≈3%) indicates the models learned robust patterns rather than memorizing training examples, naturally protecting against membership inference.
+
+**4. Differential Privacy Tradeoffs**: DP-SGD training (ε=1.67, δ=1e-6) reduced model accuracy by 25% while providing formal privacy guarantees. However, since standard models already resist attacks, the practical benefit is limited in this scenario. DP-SGD is most valuable when standard models exhibit membership leakage.
 
 ### 5.2 Privacy Implications
 
@@ -377,11 +430,14 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 - eval_metric: logloss
 - Training/test split: 80/20
 
-**DP-SGD Configuration** (Framework Only):
-- ε (epsilon): 8
+**DP-SGD Configuration** (Advanced Objective):
+- Framework: PyTorch 2.8.0 + Opacus 1.5.4
+- Target ε (epsilon): 8.0
 - δ (delta): 1e-6
 - Max gradient norm: 1.0
 - Noise multiplier: Auto-calibrated by Opacus
+- Secure RNG: Disabled (for experimentation speed)
+- Actual privacy spent: ε=1.67 (conservative accounting)
 
 ### B. Computational Resources
 
@@ -394,14 +450,21 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 - Target model (30K samples, 15 epochs): ~40 seconds
 - Shadow model (15K samples, 15 epochs): ~20 seconds
 - XGBoost attack model (24K samples): ~10 seconds
-- Total pipeline runtime: ~3 minutes
+- DP-SGD target model (30K samples, 15 epochs): ~15 minutes
+- DP-SGD shadow model (15K samples, 15 epochs): ~8 minutes (in progress)
+- Total pipeline runtime: ~3 minutes (standard), ~30 minutes (with DP-SGD)
+
+**Note**: DP-SGD training is significantly slower due to per-sample gradient clipping and privacy accounting overhead.
 
 **Framework Versions**:
-- JAX: 0.4.30 (system default)
+- JAX: 0.4.30 (for standard models)
+- PyTorch: 2.8.0 (for DP-SGD models)
+- Opacus: 1.5.4 (differential privacy)
 - NumPy: 2.0.2
 - XGBoost: 2.1.4
 - scikit-learn: 1.6.1
 - Matplotlib: 3.9.3
+- pandas: 2.3.3
 
 ### C. Dataset Statistics
 
