@@ -40,6 +40,7 @@ Machine learning models can inadvertently memorize training data, creating priva
 ### 2.2 Data Splitting Strategy
 
 ![Data Splitting Strategy](methodology.png)
+*Figure 1: Data splitting strategy showing how the 70,000 Fashion MNIST samples are divided into Parts A, B1, B2, and C for training target/shadow models and evaluating membership inference attacks.*
 
 ### 2.3 Model Architecture
 
@@ -80,8 +81,8 @@ Machine learning models can inadvertently memorize training data, creating priva
 
 The target model achieved strong performance on Fashion MNIST, converging smoothly over 15 epochs. The model shows good generalization with only a small gap between training and validation accuracy (3.19 percentage points), indicating the model is not significantly overfitting.
 
-*Figure 1: Target Model Learning Curves*
 ![Target Learning Curves](results/target_learning_curves.png)
+*Figure 2: Target model training and validation accuracy over 15 epochs, showing smooth convergence with minimal overfitting (3.19% generalization gap).*
 
 #### Shadow Model (B1)
 - **Final Training Accuracy**: 89.76%
@@ -91,8 +92,8 @@ The target model achieved strong performance on Fashion MNIST, converging smooth
 
 The shadow model, trained on half the data (15,000 samples vs. 30,000 for the target), achieved similar performance. The comparable accuracies between target and shadow models confirm they have similar architectures and training dynamics, which is crucial for the validity of the shadow model attack approach.
 
-*Figure 2: Shadow Model Learning Curves*
 ![Shadow Learning Curves](results/shadow_learning_curves.png)
+*Figure 3: Shadow model training and validation accuracy over 15 epochs, trained on 15,000 samples (Part B1), achieving 89.48% accuracy with 2.83% generalization gap.*
 
 ### 3.2 Membership Inference Attack Performance
 
@@ -100,14 +101,14 @@ The shadow model, trained on half the data (15,000 samples vs. 30,000 for the ta
 
 **Note**: All ROC curves use **log-scale on the X-axis starting at 1e-6** (as required by the homework specification). The X-axis range is [1e-6, 1.0] to show attack performance at very low false positive rates.
 
-*Figure 3: ROC Curve - Shadow Model Attack*
 ![Shadow Model Attack ROC](results/roc_curve_standard_attack.png)
+*Figure 4: ROC curve for shadow model attack on standard target model, showing AUC=0.4951 (random chance). X-axis uses log scale from 1e-6 to 1.0.*
 
-*Figure 4: ROC Curve - Naive Baseline*
 ![Naive Baseline ROC](results/roc_curve_standard_baseline.png)
+*Figure 5: ROC curve for naive confidence baseline attack on standard target model, showing AUC=0.5111 (random chance). X-axis uses log scale from 1e-6 to 1.0.*
 
-*Figure 5: ROC Curves Comparison (Standard vs Baseline)*
 ![ROC Comparison](results/roc_comparison.png)
+*Figure 6: Comparison of shadow model attack and naive baseline on standard models. Both methods achieve near-random performance (AUC ≈ 0.5).*
 
 #### Performance Metrics
 
@@ -345,9 +346,10 @@ The DP shadow model showed similar patterns to the DP target: significantly redu
 
 4. **Feature Importance Remains Uniform**: XGBoost trained on DP-SGD logits showed uniform feature importance across all 10 dimensions (≈0.10 each), identical to the standard model pattern. This indicates the privacy noise distributes evenly across all output dimensions.
 
-**Comprehensive Comparison** (see `results/roc_comparison_comprehensive.png`):
+**Comprehensive Comparison**:
 
 ![ROC Comparison](results/roc_comparison_comprehensive.png)
+*Figure 7: Comprehensive ROC comparison of all four attack methods (standard shadow, standard baseline, DP-SGD shadow, DP-SGD baseline). All curves overlap with the diagonal random chance line (AUC ≈ 0.5), demonstrating that neither attack method nor training approach provides advantage in membership inference.*
 
 The ROC curves for all four attack methods overlap almost perfectly with the diagonal random chance line, demonstrating:
 - Neither attack method (shadow vs. baseline) provides an advantage
