@@ -172,7 +172,7 @@ Comparing standard vs. DP-SGD models reveals the fundamental privacy-utility tra
 
 #### Attack Results on DP-SGD Models
 
-*See Section 4.4 for detailed DP-SGD attack evaluation and comprehensive comparison.*
+*See Section 4.5 for detailed DP-SGD attack evaluation and comprehensive comparison.*
 
 ---
 
@@ -250,7 +250,7 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 - **Training Set Size**: 30,000 samples for target, 15,000 for shadow - sufficient for generalization
 - **Class Balance**: All classes well-represented (~10% each), preventing bias-based attacks
 
-### 4.5 Implications for Machine Learning Privacy
+### 4.4 Implications for Machine Learning Privacy
 
 **Positive Findings:**
 
@@ -270,7 +270,7 @@ A perfectly calibrated model assigns probabilities that match true likelihoods. 
 
 4. **No Formal Guarantees**: Unlike differential privacy, our empirical results don't provide mathematical privacy guarantees for future attacks.
 
-### 4.4 Differential Privacy Effectiveness
+### 4.5 Differential Privacy Effectiveness
 
 **Advanced Objective**: To evaluate whether Differential Privacy via DP-SGD provides additional protection against membership inference attacks, we trained both target and shadow models using the Opacus framework with privacy parameters ε=8, δ=1e-6.
 
@@ -478,9 +478,9 @@ The ROC curves for all four attack methods overlap almost perfectly with the dia
 ### B. Computational Resources
 
 **Hardware**: 
-- System: Apple M1 Pro (ARM64)
-- Memory: 16 GB RAM
-- Backend: JAX with CPU (Metal acceleration not used)
+- System: Apple M4 Pro (ARM64)
+- Memory: 48 GB RAM
+- Backend: JAX with CPU
 
 **Training Time**:
 - Target model (30K samples, 15 epochs): ~40 seconds
