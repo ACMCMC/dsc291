@@ -69,6 +69,187 @@ Machine learning models can inadvertently memorize training data, creating priva
 
 ---
 
+## 2.5 Running the Project End-to-End
+
+This section provides complete instructions for reproducing all experiments from scratch.
+
+### Prerequisites
+
+**System Requirements**:
+- Python 3.9+
+- 16GB+ RAM recommended (for DP-SGD training)
+- macOS, Linux, or Windows with WSL
+
+**Environment Setup**:
+
+```bash
+# Navigate to project directory
+cd hw6
+
+# Create and activate virtual environment (if not already done)
+python3 -m venv ../env
+source ../env/bin/activate  # On Windows: ..\env\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+**Required packages** (from `requirements.txt`):
+- JAX 0.4.30 (standard models)
+- PyTorch 2.8.0 + Opacus 1.5.4 (DP-SGD models)
+- XGBoost 2.1.4 (attack models)
+- scikit-learn, matplotlib, pandas, numpy
+
+### Running Standard Experiments (Steps 1-8)
+
+Execute scripts in order to reproduce all standard attack experiments:
+
+```bash
+# Step 1: Download Fashion MNIST dataset
+python scripts/download_data.py
+# Output: hw6_data/fashion_mnist_data.pkl
+
+# Step 2: Create data splits (Parts A, B1, B2, C)
+python scripts/prepare_data_splits.py
+# Output: hw6_data/data_splits.pkl
+
+# Step 3: Train target model on Part A
+python scripts/train_target_model.py
+# Output: checkpoints/target_model/, results/target_learning_curves.png
+
+# Step 4: Train shadow model on Part B1
+python scripts/train_shadow_model.py
+# Output: checkpoints/shadow_model/, results/shadow_learning_curves.png
+
+# Step 5: Create attack dataset from shadow model
+python scripts/create_attack_dataset.py
+# Output: hw6_data/attack_dataset.pkl
+
+# Step 6: Train XGBoost attack model
+python scripts/train_attack_model.py
+# Output: checkpoints/attack_model.pkl
+
+# Step 7: Evaluate shadow model attack on target
+python scripts/evaluate_attack.py
+# Output: results/roc_curve_standard_attack.png, metrics JSON
+
+# Step 8: Run naive baseline attack
+python scripts/naive_baseline.py
+# Output: results/roc_curve_standard_baseline.png, metrics JSON
+
+# Generate comparison plots
+python scripts/generate_comparison_plots.py
+# Output: results/roc_comparison.png
+```
+
+**Estimated time**: ~5 minutes for all standard experiments
+
+### Running Advanced DP-SGD Experiments (Optional)
+
+To reproduce the differential privacy experiments:
+
+```bash
+# Step 9a: Train DP-SGD target model
+python scripts/train_dp_models.py --model target --epochs 15
+# Output: checkpoints/target_model_dp/
+# Expected: ε=1.67, accuracy ~65%
+
+# Step 9b: Train DP-SGD shadow model
+python scripts/train_dp_models.py --model shadow --epochs 15
+# Output: checkpoints/shadow_model_dp/
+# Expected: ε=2.49, accuracy ~61%
+
+# Step 10: Create DP attack dataset
+python scripts/create_attack_dataset_dp.py
+# Output: hw6_data/attack_dataset_dp.pkl
+
+# Step 11: Train attack model on DP data
+python scripts/train_attack_model_dp.py
+# Output: checkpoints/attack_model_dp.pkl
+
+# Step 12: Evaluate DP shadow attack
+python scripts/evaluate_dp_attack.py
+# Output: results/roc_curve_dp_attack.png
+
+# Step 13: Run DP naive baseline
+python scripts/naive_dp_baseline.py
+# Output: results/roc_curve_dp_baseline.png
+
+# Step 14: Generate comprehensive comparison
+python scripts/generate_comprehensive_comparison.py
+# Output: results/roc_comparison_comprehensive.png
+```
+
+**Estimated time**: ~30 minutes (DP-SGD training is slower)
+
+### Quick Verification
+
+To verify all experiments completed successfully:
+
+```bash
+# Check that all result files exist
+ls -1 results/*.png
+# Should show 8 PNG files (2 learning curves + 6 ROC curves)
+
+ls -1 results/*.json
+# Should show 4 JSON files with metrics
+
+# Check model checkpoints
+ls -1 checkpoints/*/
+# Should show 4 model directories (target, shadow, target_dp, shadow_dp)
+```
+
+### Output Files Summary
+
+After running all experiments, you should have:
+
+**Data** (`hw6_data/`):
+- `fashion_mnist_data.pkl` - Raw dataset (70k samples)
+- `data_splits.pkl` - A/B1/B2/C splits
+- `attack_dataset.pkl` - Standard attack data (30k samples)
+- `attack_dataset_dp.pkl` - DP attack data (30k samples)
+
+**Models** (`checkpoints/`):
+- `target_model/` - Standard target (JAX)
+- `shadow_model/` - Standard shadow (JAX)
+- `target_model_dp/` - DP-SGD target (PyTorch)
+- `shadow_model_dp/` - DP-SGD shadow (PyTorch)
+- `attack_model.pkl` - Standard XGBoost
+- `attack_model_dp.pkl` - DP XGBoost
+
+**Results** (`results/`):
+- Learning curves (2 PNG files)
+- ROC curves (6 PNG files)
+- Metrics (4 JSON files)
+- Comparison tables (2 Markdown files)
+
+### Troubleshooting
+
+**Common Issues**:
+
+1. **Out of memory**: Reduce batch size in training scripts (default: 64 for DP-SGD, 128 for standard)
+
+2. **JAX not found**: Install JAX for your platform:
+   ```bash
+   # CPU-only (default)
+   pip install jax==0.4.30
+   
+   # For GPU (CUDA)
+   pip install jax[cuda]==0.4.30
+   ```
+
+3. **Opacus errors**: Ensure PyTorch and Opacus versions match:
+   ```bash
+   pip install torch==2.8.0 opacus==1.5.4
+   ```
+
+4. **Missing plots**: Ensure matplotlib backend is set:
+   ```bash
+   export MPLBACKEND=Agg  # For headless systems
+   ```
+
+---
+
 ## 3. Results
 
 ### 3.1 Model Training
