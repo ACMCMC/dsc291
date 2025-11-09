@@ -546,5 +546,3 @@ All 10 logit dimensions showed nearly uniform importance (0.09-0.11), indicating
 - Consistent with random-chance attack performance
 
 ---
-
-**End of Report**
