@@ -5,8 +5,14 @@
     "original_prediction": "AI-generated",
     "original_confidence": 0.9496744275093079,
     "attacked_prediction": "Real",
-    "attacked_confidence": 0.999993085861206,
-    "attack_successful": true
+    "attacked_confidence": 0.9762583374977112,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 181.93294069422979,
+      "mean_pixel_diff": 0.40764860631752703,
+      "ssim": 0.35456800191220644,
+      "psnr": 6.577946127053257
+    }
   },
   {
     "image_id": 2,
@@ -14,8 +20,14 @@
     "original_prediction": "AI-generated",
     "original_confidence": 0.9775481820106506,
     "attacked_prediction": "Real",
-    "attacked_confidence": 0.9999949932098389,
-    "attack_successful": true
+    "attacked_confidence": 0.9875311255455017,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 93.94292523981984,
+      "mean_pixel_diff": 0.16162595246431907,
+      "ssim": 0.30652021843007454,
+      "psnr": 12.318891327330766
+    }
   },
   {
     "image_id": 3,
@@ -23,8 +35,14 @@
     "original_prediction": "AI-generated",
     "original_confidence": 0.8404324054718018,
     "attacked_prediction": "Real",
-    "attacked_confidence": 0.999521017074585,
-    "attack_successful": true
+    "attacked_confidence": 0.9502343535423279,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 107.47563235172927,
+      "mean_pixel_diff": 0.20340881144124318,
+      "ssim": 0.32624847445264793,
+      "psnr": 11.149972732993854
+    }
   },
   {
     "image_id": 4,
@@ -32,8 +50,14 @@
     "original_prediction": "AI-generated",
     "original_confidence": 0.9990160465240479,
     "attacked_prediction": "Real",
-    "attacked_confidence": 0.9999979734420776,
-    "attack_successful": true
+    "attacked_confidence": 0.9487424492835999,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 90.45768846558862,
+      "mean_pixel_diff": 0.15628793183940243,
+      "ssim": 0.4037586375033562,
+      "psnr": 12.647263200018832
+    }
   },
   {
     "image_id": 5,
@@ -41,8 +65,14 @@
     "original_prediction": "AI-generated",
     "original_confidence": 0.8903891444206238,
     "attacked_prediction": "Real",
-    "attacked_confidence": 0.9999740123748779,
-    "attack_successful": true
+    "attacked_confidence": 0.9679126739501953,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 138.5292885946471,
+      "mean_pixel_diff": 0.27232981734360406,
+      "ssim": 0.1945151438199738,
+      "psnr": 8.94534083499811
+    }
   },
   {
     "image_id": 6,
@@ -50,8 +80,14 @@
     "original_prediction": "Real",
     "original_confidence": 0.9951459765434265,
     "attacked_prediction": "AI-generated",
-    "attacked_confidence": 0.9998674392700195,
-    "attack_successful": true
+    "attacked_confidence": 0.978976309299469,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 120.76515782653273,
+      "mean_pixel_diff": 0.24167143419867945,
+      "ssim": 0.308202754773246,
+      "psnr": 10.13733984842773
+    }
   },
   {
     "image_id": 7,
@@ -59,8 +95,14 @@
     "original_prediction": "Real",
     "original_confidence": 0.9943788647651672,
     "attacked_prediction": "AI-generated",
-    "attacked_confidence": 0.9511756300926208,
-    "attack_successful": true
+    "attacked_confidence": 0.9514239430427551,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 109.0778265342943,
+      "mean_pixel_diff": 0.2291964442026811,
+      "ssim": 0.26934223726942363,
+      "psnr": 11.021443400282454
+    }
   },
   {
     "image_id": 8,
@@ -68,8 +110,14 @@
     "original_prediction": "Real",
     "original_confidence": 0.999388575553894,
     "attacked_prediction": "AI-generated",
-    "attacked_confidence": 0.9998353719711304,
-    "attack_successful": true
+    "attacked_confidence": 0.9221981167793274,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 185.44675427125276,
+      "mean_pixel_diff": 0.3682470383986928,
+      "ssim": 0.4857932458293941,
+      "psnr": 6.411788181554698
+    }
   },
   {
     "image_id": 9,
@@ -77,8 +125,14 @@
     "original_prediction": "Real",
     "original_confidence": 0.9961637258529663,
     "attacked_prediction": "AI-generated",
-    "attacked_confidence": 0.9964413046836853,
-    "attack_successful": true
+    "attacked_confidence": 0.9472322463989258,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 163.14851483577175,
+      "mean_pixel_diff": 0.3255739535397492,
+      "ssim": 0.4480084059586821,
+      "psnr": 7.5245104199358455
+    }
   },
   {
     "image_id": 10,
@@ -86,7 +140,13 @@
     "original_prediction": "Real",
     "original_confidence": 0.9920840263366699,
     "attacked_prediction": "AI-generated",
-    "attacked_confidence": 0.9880098700523376,
-    "attack_successful": true
+    "attacked_confidence": 0.9293720722198486,
+    "attack_successful": true,
+    "similarity_metrics": {
+      "l2_distance": 137.815397649524,
+      "mean_pixel_diff": 0.27259789332399625,
+      "ssim": 0.36729340565319896,
+      "psnr": 8.99021806307992
+    }
   }
 ]

@@ -67,32 +67,32 @@ def visualize_attack_comparison(original, perturbed, orig_pred, orig_conf, pert_
     plt.close()
 
 
-def calculate_image_differences(img1, img2):
-    """Calculate difference metrics between two images."""
+def calculate_image_differences(original, perturbed):
+    """Calculate difference metrics between original and perturbed image."""
     # Convert PIL images to numpy arrays
-    arr1 = np.array(img1.convert('RGB')).astype(np.float64) / 255.0
-    arr2 = np.array(img2.convert('RGB')).astype(np.float64) / 255.0
+    arr_orig = np.array(original.convert('RGB')).astype(np.float64) / 255.0
+    arr_pert = np.array(perturbed.convert('RGB')).astype(np.float64) / 255.0
     
     # Ensure same size
-    if arr1.shape != arr2.shape:
-        min_h = min(arr1.shape[0], arr2.shape[0])
-        min_w = min(arr1.shape[1], arr2.shape[1])
-        arr1 = arr1[:min_h, :min_w, :]
-        arr2 = arr2[:min_h, :min_w, :]
+    if arr_orig.shape != arr_pert.shape:
+        min_h = min(arr_orig.shape[0], arr_pert.shape[0])
+        min_w = min(arr_orig.shape[1], arr_pert.shape[1])
+        arr_orig = arr_orig[:min_h, :min_w, :]
+        arr_pert = arr_pert[:min_h, :min_w, :]
     
     # L2 distance
-    l2_distance = np.sqrt(np.sum((arr1 - arr2) ** 2))
+    l2_distance = np.sqrt(np.sum((arr_orig - arr_pert) ** 2))
     
     # Mean pixel difference
-    mean_pixel_diff = np.mean(np.abs(arr1 - arr2))
+    mean_pixel_diff = np.mean(np.abs(arr_orig - arr_pert))
     
     # SSIM (for grayscale)
-    arr1_gray = np.mean(arr1, axis=2)
-    arr2_gray = np.mean(arr2, axis=2)
-    ssim_value = ssim(arr1_gray, arr2_gray, data_range=1.0)
+    arr_orig_gray = np.mean(arr_orig, axis=2)
+    arr_pert_gray = np.mean(arr_pert, axis=2)
+    ssim_value = ssim(arr_orig_gray, arr_pert_gray, data_range=1.0)
     
     # PSNR
-    mse = np.mean((arr1 - arr2) ** 2)
+    mse = np.mean((arr_orig - arr_pert) ** 2)
     if mse == 0:
         psnr = float('inf')
     else:
@@ -105,22 +105,22 @@ def calculate_image_differences(img1, img2):
         "psnr": float(psnr)
     }
 
-def visualize_difference(img1, img2, img1_label, img2_label, metrics, save_path):
-    """Visualize the difference between two images."""
+def visualize_difference(perturbed1, perturbed2, pert1_label, pert2_label, metrics, save_path):
+    """Visualize the difference between two perturbed images."""
     fig, axes = plt.subplots(1, 3, figsize=(15, 5))
     
-    # Original images
-    axes[0].imshow(img1)
+    # Two perturbed images
+    axes[0].imshow(perturbed1)
     axes[0].axis("off")
-    axes[0].set_title(img1_label, fontsize=10)
+    axes[0].set_title(pert1_label, fontsize=10)
     
-    axes[1].imshow(img2)
+    axes[1].imshow(perturbed2)
     axes[1].axis("off")
-    axes[1].set_title(img2_label, fontsize=10)
+    axes[1].set_title(pert2_label, fontsize=10)
     
     # Difference image
-    arr1 = np.array(img1.convert('RGB')).astype(np.float64)
-    arr2 = np.array(img2.convert('RGB')).astype(np.float64)
+    arr1 = np.array(perturbed1.convert('RGB')).astype(np.float64)
+    arr2 = np.array(perturbed2.convert('RGB')).astype(np.float64)
     
     if arr1.shape != arr2.shape:
         min_h = min(arr1.shape[0], arr2.shape[0])
@@ -129,7 +129,6 @@ def visualize_difference(img1, img2, img1_label, img2_label, metrics, save_path)
         arr2 = arr2[:min_h, :min_w, :]
     
     diff = np.abs(arr1 - arr2)
-    # Show absolute differences as-is (values 0-255, not amplified)
     diff_uint8 = np.clip(diff, 0, 255).astype(np.uint8)
     
     axes[2].imshow(diff_uint8)

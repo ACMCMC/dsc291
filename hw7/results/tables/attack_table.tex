@@ -1,21 +1,21 @@
 \begin{table}[h]
 \centering
-\begin{tabular}{|c|c|c|c|c|c|}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
 \hline
-Img ID & Orig Pred & Orig Conf & Attacked Pred & Attacked Conf & Success \\
+Img ID & Orig Pred & Orig Conf & Attacked Pred & Attacked Conf & Success & SSIM & PSNR (dB) \\
 \hline
-1 & AI-generated & 0.950 & Real & 1.000 & Yes \\
-2 & AI-generated & 0.978 & Real & 1.000 & Yes \\
-3 & AI-generated & 0.840 & Real & 1.000 & Yes \\
-4 & AI-generated & 0.999 & Real & 1.000 & Yes \\
-5 & AI-generated & 0.890 & Real & 1.000 & Yes \\
-6 & Real & 0.995 & AI-generated & 1.000 & Yes \\
-7 & Real & 0.994 & AI-generated & 0.951 & Yes \\
-8 & Real & 0.999 & AI-generated & 1.000 & Yes \\
-9 & Real & 0.996 & AI-generated & 0.996 & Yes \\
-10 & Real & 0.992 & AI-generated & 0.988 & Yes \\
+1 & AI-generated & 0.950 & Real & 0.976 & Yes & 0.3546 & 6.58 \\
+2 & AI-generated & 0.978 & Real & 0.988 & Yes & 0.3065 & 12.32 \\
+3 & AI-generated & 0.840 & Real & 0.950 & Yes & 0.3262 & 11.15 \\
+4 & AI-generated & 0.999 & Real & 0.949 & Yes & 0.4038 & 12.65 \\
+5 & AI-generated & 0.890 & Real & 0.968 & Yes & 0.1945 & 8.95 \\
+6 & Real & 0.995 & AI-generated & 0.979 & Yes & 0.3082 & 10.14 \\
+7 & Real & 0.994 & AI-generated & 0.951 & Yes & 0.2693 & 11.02 \\
+8 & Real & 0.999 & AI-generated & 0.922 & Yes & 0.4858 & 6.41 \\
+9 & Real & 0.996 & AI-generated & 0.947 & Yes & 0.4480 & 7.52 \\
+10 & Real & 0.992 & AI-generated & 0.929 & Yes & 0.3673 & 8.99 \\
 \hline
 \end{tabular}
-\caption{PGD attack results on 10 test images.}
+\caption{PGD attack results on 10 test images with similarity metrics comparing perturbed images to originals.}
 \label{tab:attacks}
 \end{table}

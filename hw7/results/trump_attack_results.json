@@ -5,18 +5,26 @@
   },
   "attack_to_ai": {
     "predicted_label": "AI-generated",
-    "confidence": 0.9209961295127869,
+    "confidence": 0.9445696473121643,
     "success": false
   },
   "attack_to_real": {
     "predicted_label": "Real",
-    "confidence": 0.9951099753379822,
+    "confidence": 0.9379482865333557,
     "success": true
   },
-  "difference_metrics": {
-    "l2_distance": 4.048196754445941,
-    "mean_pixel_diff": 0.0022241448662798455,
-    "ssim": 0.9958932198795099,
-    "psnr": 39.63094066682219
+  "metrics_vs_original": {
+    "perturbed_to_ai": {
+      "l2_distance": 144.47737481664745,
+      "mean_pixel_diff": 0.26949415182739755,
+      "ssim": 0.16791424473938305,
+      "psnr": 8.580176077442804
+    },
+    "perturbed_to_real": {
+      "l2_distance": 144.47843163865622,
+      "mean_pixel_diff": 0.26949699150493533,
+      "ssim": 0.16797492330628525,
+      "psnr": 8.580112542195335
+    }
   }
 }

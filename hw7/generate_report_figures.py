@@ -83,11 +83,16 @@ def plot_confidence_distribution(baseline_results, attack_results, save_path):
     attacked_conf = [r["attacked_confidence"] for r in attack_results]
     
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.hist(baseline_conf, bins=20, alpha=0.6, label="Baseline", color="blue", edgecolor="black")
-    ax.hist(attacked_conf, bins=20, alpha=0.6, label="After Attack", color="orange", edgecolor="black")
+    
+    # Use same bins for both histograms, from 0 to 1
+    bins = np.linspace(0, 1, 21)
+    
+    ax.hist(baseline_conf, bins=bins, alpha=0.6, label="Baseline", color="blue", edgecolor="black")
+    ax.hist(attacked_conf, bins=bins, alpha=0.6, label="After Attack", color="orange", edgecolor="black")
     ax.set_xlabel("Confidence Score")
     ax.set_ylabel("Frequency")
     ax.set_title("Distribution of Confidence Scores")
+    ax.set_xlim(0, 1)
     ax.legend()
     ax.grid(axis="y", alpha=0.3)
     
@@ -124,9 +129,9 @@ def generate_attack_latex_table(attack_results, save_path):
     with open(save_path, "w") as f:
         f.write("\\begin{table}[h]\n")
         f.write("\\centering\n")
-        f.write("\\begin{tabular}{|c|c|c|c|c|c|}\n")
+        f.write("\\begin{tabular}{|c|c|c|c|c|c|c|c|}\n")
         f.write("\\hline\n")
-        f.write("Img ID & Orig Pred & Orig Conf & Attacked Pred & Attacked Conf & Success \\\\\n")
+        f.write("Img ID & Orig Pred & Orig Conf & Attacked Pred & Attacked Conf & Success & SSIM & PSNR (dB) \\\\\n")
         f.write("\\hline\n")
         
         for r in attack_results:
@@ -136,12 +141,37 @@ def generate_attack_latex_table(attack_results, save_path):
             attacked_pred = r["attacked_prediction"]
             attacked_conf = f"{r['attacked_confidence']:.3f}"
             success = "Yes" if r["attack_successful"] else "No"
-            f.write(f"{img_id} & {orig_pred} & {orig_conf} & {attacked_pred} & {attacked_conf} & {success} \\\\\n")
+            metrics = r.get("similarity_metrics", {})
+            ssim_val = metrics.get("ssim", 0)
+            psnr_val = metrics.get("psnr", 0)
+            f.write(f"{img_id} & {orig_pred} & {orig_conf} & {attacked_pred} & {attacked_conf} & {success} & {ssim_val:.4f} & {psnr_val:.2f} \\\\\n")
         
         f.write("\\hline\n")
         f.write("\\end{tabular}\n")
-        f.write("\\caption{PGD attack results on 10 test images.}\n")
+        f.write("\\caption{PGD attack results on 10 test images with similarity metrics comparing perturbed images to originals.}\n")
         f.write("\\label{tab:attacks}\n")
+        f.write("\\end{table}\n")
+
+def generate_trump_metrics_table(trump_results, save_path):
+    """Generate LaTeX table for trump image similarity metrics."""
+    metrics = trump_results.get("metrics_vs_original", {})
+    metrics_ai = metrics.get("perturbed_to_ai", {})
+    metrics_real = metrics.get("perturbed_to_real", {})
+    
+    with open(save_path, "w") as f:
+        f.write("\\begin{table}[h]\n")
+        f.write("\\centering\n")
+        f.write("\\begin{tabular}{|c|c|c|}\n")
+        f.write("\\hline\n")
+        f.write("Metric & Perturbed to AI-generated & Perturbed to Real \\\\\n")
+        f.write("\\hline\n")
+        f.write(f"SSIM & {metrics_ai.get('ssim', 0):.4f} & {metrics_real.get('ssim', 0):.4f} \\\\\n")
+        f.write(f"PSNR (dB) & {metrics_ai.get('psnr', 0):.2f} & {metrics_real.get('psnr', 0):.2f} \\\\\n")
+        f.write(f"Mean Pixel Diff & {metrics_ai.get('mean_pixel_diff', 0):.6f} & {metrics_real.get('mean_pixel_diff', 0):.6f} \\\\\n")
+        f.write("\\hline\n")
+        f.write("\\end{tabular}\n")
+        f.write("\\caption{Similarity metrics comparing perturbed images to the original. Higher SSIM and PSNR values indicate greater similarity.}\n")
+        f.write("\\label{tab:trump_metrics}\n")
         f.write("\\end{table}\n")
 
 def main():
@@ -159,6 +189,14 @@ def main():
     print("Generating LaTeX tables...")
     generate_latex_table(baseline_results, "results/tables/baseline_table.tex")
     generate_attack_latex_table(attack_results, "results/tables/attack_table.tex")
+    
+    # Generate trump metrics table if available
+    try:
+        trump_results = load_json("results/trump_attack_results.json")
+        generate_trump_metrics_table(trump_results, "results/tables/trump_metrics_table.tex")
+        print("Generated trump metrics table")
+    except FileNotFoundError:
+        print("Trump attack results not found, skipping metrics table")
     
     print("Done! Figures saved to results/images/ and tables to results/tables/")
 

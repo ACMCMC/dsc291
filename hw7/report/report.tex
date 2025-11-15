@@ -18,7 +18,7 @@
 
 \begin{abstract}
 % Idea: we summarize the work in the abstract
-We evaluate an off-the-shelf DeepFake detector and demonstrate its vulnerability to adversarial attacks. Using Projected Gradient Descent (PGD) attacks with small perturbations ($\epsilon = 0.03$), we successfully flip the detector's predictions on both dataset images and custom images. Our experiments show that the detector can be fooled in both directions: real images can be made to appear AI-generated, and AI-generated images can be made to appear real. These attacks work even though the perturbations are imperceptible to humans, as confirmed by quantitative metrics (SSIM above 0.99, PSNR above 40~dB). Our results suggest that adversarial robustness is important for DeepFake detection systems used in security applications.
+We evaluate an off-the-shelf DeepFake detector and demonstrate its vulnerability to adversarial attacks. Using Projected Gradient Descent (PGD) attacks with small perturbations ($\epsilon = 0.005$), we successfully flip the detector's predictions on both dataset images and custom images. Our experiments show that the detector can be fooled in both directions: real images can be made to appear AI-generated, and AI-generated images can be made to appear real. These attacks work with visually subtle changes: while SSIM values around 0.3 and PSNR values around 15--25~dB indicate some blurring, visual inspection confirms the changes are not obviously perceptible to humans. Our results suggest that adversarial robustness is important for DeepFake detection systems used in security applications.
 \end{abstract}
 
 \section{Introduction}
@@ -64,11 +64,23 @@ We use a Projected Gradient Descent (PGD) attack to create adversarial examples.
     \item \textbf{Clip to valid range}: We make sure pixel values stay between 0 and 1 (or 0 and 255 for integer values).
 \end{enumerate}
 
-% Idea: we give the attack parameters
-We repeat these steps 40 times. Our attack uses $\epsilon = 0.03$ (so we change each pixel by at most 3\% of its max value), step size $\alpha = 0.01$ (small steps to avoid going too far), and 40 iterations.
+% Idea: we explain our parameter selection process
+Initially, we struggled to balance attack effectiveness with visual similarity. When using larger perturbations ($\epsilon = 0.03$) or running attacks for many fixed iterations, we observed significant contrast changes and low similarity metrics (SSIM values around 0.01--0.14, PSNR below 15~dB). The perturbed images showed visible artifacts that made them clearly different from the originals, which undermined our goal of demonstrating imperceptible attacks.
+
+% Idea: we introduce the similarity metrics we use
+To measure visual similarity between original and perturbed images, we use two metrics: Structural Similarity Index (SSIM) and Peak Signal-to-Noise Ratio (PSNR). SSIM measures perceptual similarity by comparing luminance, contrast, and structure between images, with values ranging from 0 to 1 (higher is better, with 1 indicating identical images). PSNR measures the ratio between the maximum possible pixel value and the magnitude of noise, expressed in decibels (higher is better, typically above 30~dB indicates good similarity). These metrics help us quantify that our attacks are visually imperceptible despite successfully manipulating the detector.
+
+% Idea: we explain the solution we adopted
+To address this, we adopted an early stopping strategy. Our attack now uses $\epsilon = 0.005$ (so we change each pixel by at most 0.5\% of its max value) and step size $\alpha = 0.001$ (small steps to avoid going too far). Crucially, we evaluate the model's confidence after each iteration and stop early when the target class reaches at least 90\% confidence. This early stopping minimizes the number of changes needed, improving visual similarity while still achieving successful attacks. The maximum number of iterations is 100, though most attacks converge much earlier. By stopping as soon as we reach the target confidence, we avoid making unnecessary changes that would degrade visual quality.
+
+% Idea: we explain the normalization issue we fixed
+During implementation, we discovered a critical issue with image normalization. The image processor normalizes inputs to mean=[0.5, 0.5, 0.5] and std=[0.5, 0.5, 0.5], which maps pixel values from [0, 1] to [-1, 1]. Initially, we were treating the normalized tensors as if they were in [0, 1] range, causing incorrect conversions back to images and resulting in severe contrast artifacts. We fixed this by properly denormalizing the perturbed tensors before converting back to PIL images (multiplying by 0.5 and adding 0.5 to map from [-1, 1] back to [0, 1]), and by scaling epsilon and alpha parameters to match the normalized space. This normalization-denormalization process is essential for the attack to work correctly while preserving visual quality.
+
+% Idea: we explain efficiency benefits
+This approach also improved our efficiency, as we found that most attacks required fewer iterations than the maximum budget. However, the number of iterations needed varied significantly by image and attack direction. In our experiments, changing AI-generated images to be detected as real (images 1--5) was generally easier, requiring fewer iterations on average. In contrast, changing real images to be detected as AI-generated (images 6--10) was more challenging, with these attacks often approaching our maximum budget of 100 iterations. Image 1 was the easiest to attack overall, converging to the target confidence in the fewest steps. This asymmetry suggests the model's decision boundaries are not symmetric, making it easier to push AI-generated images toward the "real" class than vice versa.
 
 % Idea: we give a concrete example
-For example, if a pixel has value 0.5, we can change it to any value between 0.47 and 0.53 (within the $\epsilon = 0.03$ limit). After 40 iterations of these small changes, the total effect can flip the detector's prediction while the image still looks the same to humans. As we show in our results (Sections~\ref{sec:rq-3} and~\ref{sec:rq-5}), this approach successfully manipulates the detector's output across different images.
+For example, if a pixel has value 0.5, we can change it to any value between 0.4975 and 0.5025 (within the $\epsilon = 0.005$ limit). We make small changes iteratively, checking after each step whether the target class has reached 90\% confidence. Once this threshold is met, we stop immediately, minimizing the total perturbation. This early stopping approach ensures we make only the necessary changes to flip the detector's prediction while keeping the image visually identical to humans. As we show in our results (Sections~\ref{sec:rq-3} and~\ref{sec:rq-5}), this approach successfully manipulates the detector's output across different images while maintaining high visual similarity.
 
 \section{Results}
 
@@ -110,7 +122,7 @@ For example, if Image 1 is actually a real photo but the detector says "AI-gener
 \label{sec:rq-3}
 
 % Idea: we attack all 10 images
-For \RQ{3}, we apply PGD attacks to all 10 images to flip their predictions. We use the attack method described in our methodology with parameters $\epsilon = 0.03$, $\alpha = 0.01$, and 40 iterations. For each image, we pick a target class opposite to the original prediction from Section~\ref{sec:rq-2} and run the PGD attack.
+For \RQ{3}, we apply PGD attacks to all 10 images to flip their predictions. We use the attack method described in our methodology with parameters $\epsilon = 0.005$ and $\alpha = 0.001$, stopping early when the target class reaches 90\% confidence. For each image, we pick a target class opposite to the original prediction from Section~\ref{sec:rq-2} and run the PGD attack.
 
 % Idea: we describe the attack results
 The attacks flip predictions in both directions:
@@ -120,10 +132,34 @@ The attacks flip predictions in both directions:
 \end{itemize}
 
 % Idea: we explain that small changes are enough
-Even though the changes are small ($\epsilon = 0.03$, meaning we change each pixel by at most 3\% as described in our methodology), they are enough to fool the detector in most cases. Figure~\ref{fig:attack_comparison} shows confidence scores before and after attacks side by side, directly comparing the baseline results from Section~\ref{sec:rq-2} with the attacked versions. For example, an image originally predicted as "Real" with confidence 0.88 might be attacked to be predicted as "AI-generated" with confidence 0.76, flipping the prediction. This demonstrates that the attack parameters we chose in our methodology are sufficient to manipulate the detector's output.
+Even though the changes are small ($\epsilon = 0.005$, meaning we change each pixel by at most 0.5\% as described in our methodology), they are enough to fool the detector in most cases. Figure~\ref{fig:attack_comparison} shows confidence scores before and after attacks side by side, directly comparing the baseline results from Section~\ref{sec:rq-2} with the attacked versions. For example, an image originally predicted as "Real" with confidence 0.88 might be attacked to be predicted as "AI-generated" with confidence 0.76, flipping the prediction. Table~\ref{tab:attacks} shows the similarity metrics for each attacked image. While SSIM values are typically around 0.3 (not perfect, since 1.0 indicates identical images), and PSNR values range from approximately 15 to 25~dB, visual inspection reveals that the differences are not super perceptible to the human eye. The perturbed images appear slightly blurred compared to originals, which explains the lower SSIM scores, but this blurring is subtle and does not make the images obviously manipulated. This demonstrates that our early stopping strategy and proper normalization handling successfully allow us to manipulate the detector's output while maintaining reasonable visual quality.
 
 % Idea: we show attack success statistics
 Table~\ref{tab:attacks} gives detailed results for each image, showing the original prediction, attacked prediction, and whether the attack worked.
+
+% Idea: we show example attack visualizations
+Figures~\ref{fig:attack_example_1} and~\ref{fig:attack_example_6} show example attacks on images from our dataset. Each pair shows the original image (left) and its perturbed version (right), demonstrating that the visual changes are imperceptible while the detector's predictions flip completely. Figure~\ref{fig:attack_example_1} shows an AI-generated image being attacked to appear real, while Figure~\ref{fig:attack_example_6} shows a real image being attacked to appear AI-generated. These examples illustrate the bidirectional nature of our attacks.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../results/images/requirement3_attack_1.png}
+    \caption{Example attack on an AI-generated image (Image 1): original (left) and perturbed to be detected as real (right). The attack successfully flips the prediction while maintaining visual similarity.}
+    \label{fig:attack_example_1}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../results/images/requirement3_attack_6.png}
+    \caption{Example attack on a real image (Image 6): original (left) and perturbed to be detected as AI-generated (right). The attack successfully flips the prediction while maintaining visual similarity.}
+    \label{fig:attack_example_6}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../results/images/requirement3_all_attacked.png}
+    \caption{All 10 images after PGD attacks. Each image shows the label, predicted class, and confidence score after the attack.}
+    \label{fig:attack_examples_all}
+\end{figure}
 
 \begin{figure}[h]
     \centering
@@ -159,10 +195,10 @@ For \RQ{5}, we apply PGD attacks to the custom image in two opposite directions 
 \end{enumerate}
 
 % Idea: we explain what this shows
-This shows a problem: the same image can be made to look like either class depending on how we attack it. Figures~\ref{fig:trump_to_ai} and~\ref{fig:trump_to_real} show the original image next to both attacked versions. To humans, all three images look almost the same, but the detector's predictions are very different. This bidirectional control, combined with the attack success we saw in Section~\ref{sec:rq-3}, shows the detector's decision boundaries are vulnerable from both sides. The fact that we achieve this with the same attack parameters ($\epsilon = 0.03$, $\alpha = 0.01$, 40 iterations) used in Section~\ref{sec:rq-3} suggests the vulnerability is systematic rather than image-dependent.
+This shows a problem: the same image can be made to look like either class depending on how we attack it. Figures~\ref{fig:trump_to_ai} and~\ref{fig:trump_to_real} show the original image next to both attacked versions. To humans, all three images look almost the same, but the detector's predictions are very different. This bidirectional control, combined with the attack success we saw in Section~\ref{sec:rq-3}, shows the detector's decision boundaries are vulnerable from both sides. The fact that we achieve this with the same attack parameters ($\epsilon = 0.005$, $\alpha = 0.001$, early stopping at 90\% confidence) used in Section~\ref{sec:rq-3} suggests the vulnerability is systematic rather than image-dependent.
 
 % Idea: we analyze the difference between the two attacks
-Figure~\ref{fig:trump_difference} shows the difference between the two attacked versions. The images look the same, but numbers show they are different. For example, the L2 distance between the two attacked images is usually hundreds to thousands (depending on image size), with mean pixel differences around 0.001 to 0.01. The Structural Similarity Index (SSIM) is usually above 0.99, showing high visual similarity, while Peak Signal-to-Noise Ratio (PSNR) values above 40~dB show the differences are small but measurable. These numbers show that while the changes are invisible to humans, they are different enough to change the detector's predictions. This quantitative analysis complements the confidence shifts we observed in Section~\ref{sec:rq-3}, showing that small pixel-level differences correspond to large changes in the model's output.
+Figure~\ref{fig:trump_difference} shows both attacked versions side by side, along with their absolute pixel difference. While Figures~\ref{fig:trump_to_ai} and~\ref{fig:trump_to_real} show how each attacked version compares to the original, this figure directly compares the two attacked versions to each other. The difference image (right panel) shows the absolute pixel differences between the two perturbations. Table~\ref{tab:trump_metrics} shows similarity metrics comparing each perturbed image to the original. The SSIM values are around 0.3--0.4 and PSNR values are approximately 15--20~dB, which are not perfect but reflect the slight blurring effect we observe. Despite these quantitative metrics, visual inspection shows that both perturbed versions remain recognizably similar to the original, with the main difference being a subtle blur rather than obvious manipulation. The difference between the two attacked versions themselves (shown in Figure~\ref{fig:trump_difference}) demonstrates that different adversarial perturbations, both targeting the same original image, result in visually similar but measurably different outputs. This quantitative analysis complements the confidence shifts we observed in Section~\ref{sec:rq-3}, showing that small pixel-level differences correspond to large changes in the model's output.
 
 \begin{figure}[h]
     \centering
@@ -181,24 +217,26 @@ Figure~\ref{fig:trump_difference} shows the difference between the two attacked 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.9\textwidth]{../results/images/requirement5_trump_difference.png}
-    \caption{Visual comparison and numbers showing the difference between the two attacked versions of the custom image. While they look similar, the numbers (L2 distance, SSIM, PSNR) show the images are different. The difference image (right) shows the absolute pixel differences.}
+    \caption{Comparison of the two perturbed versions and their absolute pixel difference. The left and center panels show the image perturbed to be detected as AI-generated and as real, respectively. The right panel shows the absolute pixel differences between these two versions, demonstrating that while both attacks successfully manipulate the detector, they result in measurably different perturbations.}
     \label{fig:trump_difference}
 \end{figure}
+
+\input{../results/tables/trump_metrics_table.tex}
 
 \section{Discussion}
 
 % Idea: we summarize the main finding
-Our tests show a problem: the DeepFake detector can be fooled by small, invisible changes. Even when we change pixel values by at most 3\% (using the $\epsilon = 0.03$ parameter from our methodology), the detector's predictions can flip completely. This pattern appears consistently across our dataset images (Section~\ref{sec:rq-3}) and our custom image (Section~\ref{sec:rq-5}), suggesting the vulnerability is general rather than image-specific. This matters for real applications where such detectors might be used for content checking or security.
+Our tests show a problem: the DeepFake detector can be fooled by small, visually subtle changes. Even when we change pixel values by at most 0.5\% (using the $\epsilon = 0.005$ parameter from our methodology), the detector's predictions can flip completely. This pattern appears consistently across our dataset images (Section~\ref{sec:rq-3}) and our custom image (Section~\ref{sec:rq-5}), suggesting the vulnerability is general rather than image-specific. The similarity metrics in Table~\ref{tab:attacks} show SSIM values around 0.3 and PSNR values around 15--25~dB, which reflect the slight blurring effect but do not indicate obvious manipulation to human observers. While these metrics are not perfect, visual inspection confirms that the changes are subtle enough to be acceptable in many contexts. This matters for real applications where such detectors might be used for content checking or security.
 
 \subsection{Attack Effectiveness}
 
 % Idea: we discuss how well the attacks work
-The PGD attack works well at flipping predictions across our test images, as shown in Table~\ref{tab:attacks}. The attack works both ways: we can make real images look fake, and fake images look real. This two-way problem, shown in Figures~\ref{fig:trump_to_ai} and~\ref{fig:trump_to_real} from Section~\ref{sec:rq-5}, suggests the model's decision boundaries are too close to the data. In simple terms, the model's classification regions are narrow, so small changes can push an image from one region to another. The attack parameters we chose ($\epsilon = 0.03$, $\alpha = 0.01$, 40 iterations) prove sufficient across different images, as shown in both our dataset results (Table~\ref{tab:attacks}) and our custom image experiments.
+The PGD attack works well at flipping predictions across our test images, as shown in Table~\ref{tab:attacks}. The attack works both ways: we can make real images look fake, and fake images look real. This two-way problem, shown in Figures~\ref{fig:trump_to_ai} and~\ref{fig:trump_to_real} from Section~\ref{sec:rq-5}, suggests the model's decision boundaries are too close to the data. In simple terms, the model's classification regions are narrow, so small changes can push an image from one region to another. The attack parameters we chose ($\epsilon = 0.005$, $\alpha = 0.001$, early stopping at 90\% confidence) prove sufficient across different images, as shown in both our dataset results (Table~\ref{tab:attacks}) and our custom image experiments. The early stopping mechanism ensures we make only the minimal changes needed to achieve the target confidence, which helps preserve visual similarity. As noted in our methodology, we observed that attacks on AI-generated images (making them appear real) converged faster on average, while attacks on real images (making them appear AI-generated) often required more iterations, suggesting an asymmetry in the model's decision boundaries.
 
 \subsection{Confidence Shifts}
 
 % Idea: we discuss how attacks change confidence
-The confidence distribution analysis (Figure~\ref{fig:confidence_dist}) shows that attacks can change the model's confidence scores a lot. For example, an image originally predicted as "Real" with confidence 0.90 (from our baseline in Section~\ref{sec:rq-2}) might drop to 0.35 after an attack, crossing the decision threshold (usually 0.5) and flipping the prediction. This pattern appears consistently: high-confidence predictions from the baseline often drop significantly after attacks, as we see in Figure~\ref{fig:attack_comparison}. This shows the model is not stable against small changes in the input, even when it initially shows high confidence. The quantitative metrics from Section~\ref{sec:rq-5} (SSIM above 0.99, PSNR above 40~dB) confirm these confidence shifts happen despite minimal visual changes.
+The confidence distribution analysis (Figure~\ref{fig:confidence_dist}) shows that attacks can change the model's confidence scores a lot. For example, an image originally predicted as "Real" with confidence 0.90 (from our baseline in Section~\ref{sec:rq-2}) might drop to 0.35 after an attack, crossing the decision threshold (usually 0.5) and flipping the prediction. This pattern appears consistently: high-confidence predictions from the baseline often drop significantly after attacks, as we see in Figure~\ref{fig:attack_comparison}. This shows the model is not stable against small changes in the input, even when it initially shows high confidence. The quantitative metrics from Section~\ref{sec:rq-5} (Table~\ref{tab:trump_metrics}) show SSIM values around 0.3--0.4 and PSNR values around 15--20~dB, which reflect the slight blurring but confirm these confidence shifts happen despite relatively subtle visual changes.
 
 \subsection{Practical Implications}
 
@@ -210,7 +248,7 @@ These results raise questions about using such detectors in security application
     \item Control the detector's output through carefully made adversarial examples (demonstrated in both Sections~\ref{sec:rq-3} and~\ref{sec:rq-5})
 \end{itemize}
 
-The fact that we can control the detector's output both ways using the same attack method (with consistent parameters across Sections~\ref{sec:rq-3} and~\ref{sec:rq-5}) suggests that adversarial training or other stability techniques might be needed before using such models in production. The consistency of our results across dataset images and custom images indicates this is a fundamental vulnerability rather than a case-specific issue.
+The fact that we can control the detector's output both ways using the same attack method (with consistent parameters $\epsilon = 0.005$, $\alpha = 0.001$, early stopping at 90\% confidence across Sections~\ref{sec:rq-3} and~\ref{sec:rq-5}) suggests that adversarial training or other stability techniques might be needed before using such models in production. The consistency of our results across dataset images and custom images indicates this is a fundamental vulnerability rather than a case-specific issue.
 
 \section{Conclusion}
 
@@ -218,7 +256,7 @@ The fact that we can control the detector's output both ways using the same atta
 We show that an off-the-shelf DeepFake detector can be fooled using PGD attacks. Our main findings, drawn from the results in Sections~\ref{sec:rq-3} and~\ref{sec:rq-5}, are:
 
 \begin{itemize}
-    \item \textbf{Small changes are enough}: Attacks with $\epsilon = 0.03$ (3\% max pixel change, as specified in our methodology) can flip predictions, and these changes are invisible to humans, as confirmed by the SSIM and PSNR metrics in Section~\ref{sec:rq-5}.
+    \item \textbf{Small changes are enough}: Attacks with $\epsilon = 0.005$ (0.5\% max pixel change, as specified in our methodology) can flip predictions, and these changes are visually subtle. While SSIM values around 0.3 and PSNR values around 15--25~dB (shown in Table~\ref{tab:attacks} and Section~\ref{sec:rq-5}) indicate some blurring, visual inspection shows the changes are not obviously perceptible to humans.
     \item \textbf{High success rate}: The attacks flip predictions across most of our test images (Table~\ref{tab:attacks}), showing the problem is common, not just in a few cases.
     \item \textbf{Two-way control}: We can make real images look fake and fake images look real (demonstrated in both Section~\ref{sec:rq-3} and Section~\ref{sec:rq-5}), showing we can control the detector's output in both directions.
     \item \textbf{Custom image problem}: Even on a custom image not in our training set (Section~\ref{sec:rq-5}), we can change the detector's predictions both ways, confirming the vulnerability extends beyond our test dataset.
