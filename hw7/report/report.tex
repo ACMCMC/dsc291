@@ -16,6 +16,11 @@
 
 \maketitle
 
+\begin{abstract}
+% Idea: we summarize the work in the abstract
+We evaluate an off-the-shelf DeepFake detector and demonstrate its vulnerability to adversarial attacks. Using Projected Gradient Descent (PGD) attacks with small perturbations ($\epsilon = 0.03$), we successfully flip the detector's predictions on both dataset images and custom images. Our experiments show that the detector can be fooled in both directions: real images can be made to appear AI-generated, and AI-generated images can be made to appear real. These attacks work even though the perturbations are imperceptible to humans, as confirmed by quantitative metrics (SSIM above 0.99, PSNR above 40~dB). Our results suggest that adversarial robustness is important for DeepFake detection systems used in security applications.
+\end{abstract}
+
 \section{Introduction}
 
 % Idea: we introduce the problem and our approach
