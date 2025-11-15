@@ -1,0 +1,21 @@
+\begin{table}[h]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Img ID & Orig Pred & Orig Conf & Attacked Pred & Attacked Conf & Success \\
+\hline
+1 & AI-generated & 0.950 & Real & 1.000 & Yes \\
+2 & AI-generated & 0.978 & Real & 1.000 & Yes \\
+3 & AI-generated & 0.840 & Real & 1.000 & Yes \\
+4 & AI-generated & 0.999 & Real & 1.000 & Yes \\
+5 & AI-generated & 0.890 & Real & 1.000 & Yes \\
+6 & Real & 0.995 & AI-generated & 1.000 & Yes \\
+7 & Real & 0.994 & AI-generated & 0.951 & Yes \\
+8 & Real & 0.999 & AI-generated & 1.000 & Yes \\
+9 & Real & 0.996 & AI-generated & 0.996 & Yes \\
+10 & Real & 0.992 & AI-generated & 0.988 & Yes \\
+\hline
+\end{tabular}
+\caption{PGD attack results on 10 test images.}
+\label{tab:attacks}
+\end{table}

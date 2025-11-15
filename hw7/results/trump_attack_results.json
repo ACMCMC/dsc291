@@ -1,0 +1,22 @@
+{
+  "original": {
+    "predicted_label": "AI-generated",
+    "confidence": 0.603940486907959
+  },
+  "attack_to_ai": {
+    "predicted_label": "AI-generated",
+    "confidence": 0.9209961295127869,
+    "success": false
+  },
+  "attack_to_real": {
+    "predicted_label": "Real",
+    "confidence": 0.9951099753379822,
+    "success": true
+  },
+  "difference_metrics": {
+    "l2_distance": 4.048196754445941,
+    "mean_pixel_diff": 0.0022241448662798455,
+    "ssim": 0.9958932198795099,
+    "psnr": 39.63094066682219
+  }
+}

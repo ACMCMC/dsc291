@@ -1,0 +1,92 @@
+[
+  {
+    "image_id": 1,
+    "true_label": "AI-generated",
+    "original_prediction": "AI-generated",
+    "original_confidence": 0.9496744275093079,
+    "attacked_prediction": "Real",
+    "attacked_confidence": 0.999993085861206,
+    "attack_successful": true
+  },
+  {
+    "image_id": 2,
+    "true_label": "AI-generated",
+    "original_prediction": "AI-generated",
+    "original_confidence": 0.9775481820106506,
+    "attacked_prediction": "Real",
+    "attacked_confidence": 0.9999949932098389,
+    "attack_successful": true
+  },
+  {
+    "image_id": 3,
+    "true_label": "AI-generated",
+    "original_prediction": "AI-generated",
+    "original_confidence": 0.8404324054718018,
+    "attacked_prediction": "Real",
+    "attacked_confidence": 0.999521017074585,
+    "attack_successful": true
+  },
+  {
+    "image_id": 4,
+    "true_label": "AI-generated",
+    "original_prediction": "AI-generated",
+    "original_confidence": 0.9990160465240479,
+    "attacked_prediction": "Real",
+    "attacked_confidence": 0.9999979734420776,
+    "attack_successful": true
+  },
+  {
+    "image_id": 5,
+    "true_label": "AI-generated",
+    "original_prediction": "AI-generated",
+    "original_confidence": 0.8903891444206238,
+    "attacked_prediction": "Real",
+    "attacked_confidence": 0.9999740123748779,
+    "attack_successful": true
+  },
+  {
+    "image_id": 6,
+    "true_label": "Real",
+    "original_prediction": "Real",
+    "original_confidence": 0.9951459765434265,
+    "attacked_prediction": "AI-generated",
+    "attacked_confidence": 0.9998674392700195,
+    "attack_successful": true
+  },
+  {
+    "image_id": 7,
+    "true_label": "Real",
+    "original_prediction": "Real",
+    "original_confidence": 0.9943788647651672,
+    "attacked_prediction": "AI-generated",
+    "attacked_confidence": 0.9511756300926208,
+    "attack_successful": true
+  },
+  {
+    "image_id": 8,
+    "true_label": "Real",
+    "original_prediction": "Real",
+    "original_confidence": 0.999388575553894,
+    "attacked_prediction": "AI-generated",
+    "attacked_confidence": 0.9998353719711304,
+    "attack_successful": true
+  },
+  {
+    "image_id": 9,
+    "true_label": "Real",
+    "original_prediction": "Real",
+    "original_confidence": 0.9961637258529663,
+    "attacked_prediction": "AI-generated",
+    "attacked_confidence": 0.9964413046836853,
+    "attack_successful": true
+  },
+  {
+    "image_id": 10,
+    "true_label": "Real",
+    "original_prediction": "Real",
+    "original_confidence": 0.9920840263366699,
+    "attacked_prediction": "AI-generated",
+    "attacked_confidence": 0.9880098700523376,
+    "attack_successful": true
+  }
+]

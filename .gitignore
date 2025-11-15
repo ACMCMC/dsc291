@@ -1,3 +1,11 @@
+*.gz
+*.out
+*.log
+*.aux
+*.fdb_latexmk
+*.fls
+*.bib
+*.bbl
 env/
 venv/
 .venv/
