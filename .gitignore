@@ -24,6 +24,12 @@ __pycache__/
 .DS_Store
 *.pkl
 
+# HW8 local environment/cache artifacts
+hw8/.conda_env/
+hw8/.conda_pkgs/
+hw8/.cache/
+hw8/.matplotlib/
+
 # HW6 - Fashion MNIST data files and large model files
 hw6/data/fashion_mnist/*.gz
 hw6/data/fashion_mnist/train_images

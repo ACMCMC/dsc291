@@ -1,0 +1,4 @@
+envs_dirs:
+  - ./.conda_envs
+pkgs_dirs:
+  - ./.conda_pkgs
