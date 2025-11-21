@@ -12,3 +12,4 @@
 - Converted `report/report.md` to PDF (`report/report.pdf`) via pandoc/xelatex after replacing non-ASCII approximations with ASCII; re-ran pandoc with `--resource-path=report` to embed figures from `report/figures`.
 - Embedded plot images in `report/report.md`, rebuilt `report/report.pdf`, and verified figures render. Git staging attempted; reset of env/cache directories was blocked due to permission policy, leaving env/cache files unstaged cleanup pending.
 - Updated repo root `.gitignore` to exclude HW8 local env/cache directories (`hw8/.conda_env`, `.conda_pkgs`, `.cache`, `.matplotlib`).
+- Staged HW8 deliverables and updated `.gitignore`; committed as "Add HW8 watermarking implementation and report" and pushed to origin/main.
