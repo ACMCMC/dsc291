@@ -14,3 +14,4 @@
 - Updated repo root `.gitignore` to exclude HW8 local env/cache directories (`hw8/.conda_env`, `.conda_pkgs`, `.cache`, `.matplotlib`).
 - Staged HW8 deliverables and updated `.gitignore`; committed as "Add HW8 watermarking implementation and report" and pushed to origin/main.
 - Rewrote `report/report.md` with formal narrative and ASCII-only content, regenerated PDF with embedded figures, and pushed commit "Rewrite HW8 report with detailed analysis".
+- Further expanded the HW8 report to add a more substantial introduction, clearer methods section structure, and a longer, PhD-style discussion of trade-offs; regenerated `report/report.pdf` and committed as "Refine HW8 report introduction and discussion".
