@@ -1,5 +1,6 @@
 # DSC 291 Homework 8 - Watermarking a DNA Markov Generator
 
+Authors: Aldan Creo, Benjamin TenWolde, Suraj Ranganath, Nishchay Mahor  
 Codex model: GPT-5-based Codex CLI (OpenAI). Claude not used.
 
 ## Abstract
@@ -52,52 +53,52 @@ All runs in this environment execute on CPU; the code will automatically select 
 ## 4. Results
 
 ### 4.1 Full watermarking
-We begin with the strongest watermark schedule, in which every token after the first is drawn from the watermarked distribution q_wm. Figure 1 (log-likelihood under the base Markov model) compares the distribution of log-likelihoods for plain versus watermarked sequences. Plain sequences have an average log-likelihood of approximately -118.6 with standard deviation 6.6, while watermarked sequences have a substantially lower mean of about -129.3 with standard deviation 7.2. This gap of roughly 10.7 nats confirms that full watermarking moves the generator noticeably away from the base Markov model.
+We begin with the strongest watermark schedule, in which every token after the first is drawn from the watermarked distribution q_wm. Fig. 1 (log-likelihood under the base Markov model) compares the distribution of log-likelihoods for plain versus watermarked sequences. Plain sequences have an average log-likelihood of approximately -118.6 with standard deviation 6.6, while watermarked sequences have a substantially lower mean of about -129.3 with standard deviation 7.2. This gap of roughly 10.7 nats confirms that full watermarking moves the generator noticeably away from the base Markov model.
 
-Figure 2 shows the corresponding detection z-scores. Plain sequences cluster around a negative mean z-score of approximately -4.7 (standard deviation about 1.1), while watermarked sequences cluster around a positive mean of roughly 3.9 (standard deviation about 0.9). The separation between these distributions is dramatic: there is essentially no overlap between the bulk of the plain and watermarked z-scores.
+Fig. 2 shows the corresponding detection z-scores. Plain sequences cluster around a negative mean z-score of approximately -4.7 (standard deviation about 1.1), while watermarked sequences cluster around a positive mean of roughly 3.9 (standard deviation about 0.9). The separation between these distributions is dramatic: there is essentially no overlap between the bulk of the plain and watermarked z-scores.
 
 Using S(x) as a score in a binary classifier between watermarked and plain sequences yields a ROC curve whose AUC is numerically indistinguishable from 1.0 for this setting. In other words, with access to the key, an auditor can detect full-time watermarked sequences perfectly at this sequence length.
 
 Figures:\
-![Figure 1: Log-likelihood of plain vs. fully watermarked sequences under the base Markov model.](figures/loglik_standard.png)\
-![Figure 2: Detection z-score distributions for plain vs. fully watermarked sequences.](figures/detection_standard.png)
+![Fig. 1: Log-likelihood of plain vs. fully watermarked sequences under the base Markov model.](figures/loglik_standard.png)\
+![Fig. 2: Detection z-score distributions for plain vs. fully watermarked sequences.](figures/detection_standard.png)
 
 ### 4.2 Sparse watermarking schedules
-We next examine whether we can reduce the watermark footprint while retaining strong detectability. For the alternate schedule, we watermark only even positions after the first token. This halves the number of watermark-active positions compared to full watermarking. Under this schedule, the mean log-likelihood of watermarked sequences under the base Markov model rises to about -123.8, with standard deviation 6.6, while the plain distribution remains unchanged at -118.6. The penalty relative to plain is therefore smaller than in the full watermark case, as seen in Figure 3.
+We next examine whether we can reduce the watermark footprint while retaining strong detectability. For the alternate schedule, we watermark only even positions after the first token. This halves the number of watermark-active positions compared to full watermarking. Under this schedule, the mean log-likelihood of watermarked sequences under the base Markov model rises to about -123.8, with standard deviation 6.6, while the plain distribution remains unchanged at -118.6. The penalty relative to plain is therefore smaller than in the full watermark case, as seen in Fig. 3.
 
-The detection z-score distributions for the alternate schedule, shown in Figure 4, remain strongly separated. Plain sequences have mean z-score around -3.2, while watermarked sequences have mean around 2.7, both with standard deviations close to 0.8-1.2. Although the magnitude of the separation is reduced compared to full watermarking, the ROC AUC computed from S(x) is still effectively 1.0 at this sample size. In practical terms, watermarking every other token almost halves the distortion in likelihood while preserving near-perfect detectability for the keyed detector.
+The detection z-score distributions for the alternate schedule, shown in Fig. 4, remain strongly separated. Plain sequences have mean z-score around -3.2, while watermarked sequences have mean around 2.7, both with standard deviations close to 0.8-1.2. Although the magnitude of the separation is reduced compared to full watermarking, the ROC AUC computed from S(x) is still effectively 1.0 at this sample size. In practical terms, watermarking every other token almost halves the distortion in likelihood while preserving near-perfect detectability for the keyed detector.
 
-For the warmup-20 schedule, we generate the first 20 tokens according to the plain Markov chain and then switch to full watermarking for the remaining 80 positions. This schedule is intended to reduce distortion in the prefix while allowing strong watermark signal in the bulk of the sequence. As shown in Figure 5, the average log-likelihood of watermarked sequences under the base Markov model is approximately -126.6 with standard deviation 7.5, lying between the full and alternate schedules. Figure 6 shows the corresponding detection z-scores: plain sequences now have mean around -4.3, while watermarked sequences have mean about 3.4.
+For the warmup-20 schedule, we generate the first 20 tokens according to the plain Markov chain and then switch to full watermarking for the remaining 80 positions. This schedule is intended to reduce distortion in the prefix while allowing strong watermark signal in the bulk of the sequence. As shown in Fig. 5, the average log-likelihood of watermarked sequences under the base Markov model is approximately -126.6 with standard deviation 7.5, lying between the full and alternate schedules. Fig. 6 shows the corresponding detection z-scores: plain sequences now have mean around -4.3, while watermarked sequences have mean about 3.4.
 
 The key observation is that both sparse schedules (alternate and warmup-20) still yield ROC AUC values essentially equal to 1.0. In other words, from the perspective of a keyed detector, these schedules are nearly as easy to detect as the full watermark. However, in terms of log-likelihood penalty under the base model, they are strictly more benign than the full watermark, providing a clear quality-detectability trade-off.
 
 Figures:\
-![Figure 3: Log-likelihood of plain vs. alternate watermark sequences (every other token).](figures/loglik_alternate.png)\
-![Figure 4: Detection z-score distributions for plain vs. alternate watermark sequences.](figures/detection_alternate.png)\
-![Figure 5: Log-likelihood of plain vs. warmup-20 watermark sequences.](figures/loglik_warmup.png)\
-![Figure 6: Detection z-score distributions for plain vs. warmup-20 watermark sequences.](figures/detection_warmup.png)
+![Fig. 3: Log-likelihood of plain vs. alternate watermark sequences (every other token).](figures/loglik_alternate.png)\
+![Fig. 4: Detection z-score distributions for plain vs. alternate watermark sequences.](figures/detection_alternate.png)\
+![Fig. 5: Log-likelihood of plain vs. warmup-20 watermark sequences.](figures/loglik_warmup.png)\
+![Fig. 6: Detection z-score distributions for plain vs. warmup-20 watermark sequences.](figures/detection_warmup.png)
 
 ### 4.3 Effect of prefix length m
 The prefix length m used by the pseudo-random function controls how much context influences the Gumbel noise. Intuitively, larger m allows the watermark to encode more information about the preceding sequence and thus bias the distribution in a more complex, structured way. To isolate this effect, we fix the full watermark schedule and vary m in {2, 4, 6, 8, 10}, generating watermarked sequences only.
 
-Figure 7 plots the average log-likelihood of watermarked sequences under the base Markov model as a function of m. For short prefixes (m = 2 or 4), the average log-likelihoods are surprisingly high, around -114.6 and -108.1 respectively, even higher than the mean of plain sequences. This indicates that with very short prefixes, the particular realization of the keyed Gumbel noise happens to bias the generator toward regions of the Markov chain that have higher base probability mass. In other words, the watermark behaves almost like a mild regularizer toward likely transitions.
+Fig. 7 plots the average log-likelihood of watermarked sequences under the base Markov model as a function of m. For short prefixes (m = 2 or 4), the average log-likelihoods are surprisingly high, around -114.6 and -108.1 respectively, even higher than the mean of plain sequences. This indicates that with very short prefixes, the particular realization of the keyed Gumbel noise happens to bias the generator toward regions of the Markov chain that have higher base probability mass. In other words, the watermark behaves almost like a mild regularizer toward likely transitions.
 
 As m increases to 6, 8, and 10, the effect flips. The average log-likelihood drops sharply to approximately -129.5, -131.1, and -131.2 respectively, substantially below the plain baseline. In this regime the watermark pushes the generator into parts of the state space that are disfavored under the base Markov model, which is precisely what we expect from an aggressive watermark designed to maximize separability.
 
 These results highlight that m is not simply a monotone knob on quality. Small m values can produce subtle or even "helpful" perturbations depending on the particular key, while larger m systematically amplify bias and reduce fluency. In practice, one would likely tune m jointly with the watermark strength to achieve a desired operating point.
 
 Figure:\
-![Figure 7: Average log-likelihood of watermarked sequences under the base Markov model as a function of prefix length m.](figures/loglikelihood_vs_m.png)
+![Fig. 7: Average log-likelihood of watermarked sequences under the base Markov model as a function of prefix length m.](figures/loglikelihood_vs_m.png)
 
 ### 4.4 Keyed detector vs. keyless classifier
 The experiments above assume the detector has access to the secret key and can reconstruct the watermark distribution exactly. In realistic deployments, one might also face adversaries or third parties without access to the key who nonetheless attempt to learn a discriminator between watermarked and plain sequences from data alone. To quantify the gap between keyed and keyless detection, we train a simple neural classifier on 10,000 sequences (5,000 watermarked and 5,000 plain) using unigram and bigram frequency features.
 
 The classifier is a shallow MLP with a single hidden layer of width 64, trained for 15 epochs with standard optimization hyperparameters. Training progress is monitored via loss and validation accuracy, which quickly plateau around 0.83 validation accuracy. On the held-out test set, the classifier achieves a ROC AUC of 0.886 when distinguishing watermarked from plain sequences. By contrast, the keyed detector based on S(x) achieves ROC AUC near 1.0 on the same task.
 
-Figure 8 shows the ROC curves for both methods. The classifier curve lies clearly below the keyed detector, indicating that even with relatively large amounts of labeled data, a keyless detector cannot match the performance of the statistic that exploits the exact watermark construction. This gap is important: it suggests that the watermark provides a genuine "backdoor" known only to the key-holder, rather than merely encoding a signal that any powerful classifier could discover.
+Fig. 8 shows the ROC curves for both methods. The classifier curve lies clearly below the keyed detector, indicating that even with relatively large amounts of labeled data, a keyless detector cannot match the performance of the statistic that exploits the exact watermark construction. This gap is important: it suggests that the watermark provides a genuine "backdoor" known only to the key-holder, rather than merely encoding a signal that any powerful classifier could discover.
 
 Figure:\
-![Figure 8: ROC curves for the keyed detector based on the log-likelihood ratio statistic and the keyless classifier trained on unigram+bigram features.](figures/roc_detector_vs_classifier.png)
+![Fig. 8: ROC curves for the keyed detector based on the log-likelihood ratio statistic and the keyless classifier trained on unigram+bigram features.](figures/roc_detector_vs_classifier.png)
 
 ## 5. Discussion and Conclusion
 Taken together, the experiments support the theoretical picture of Gumbel watermarking in a simple Markov setting. When applied at every time step, the watermark introduces a clear and measurable shift in sequence likelihood under the base generator, but the sequences remain structurally similar to plain sequences and are easily detected by a keyed statistic. Sparse schedules, such as watermarking every other token or only after a warmup, reduce the magnitude of the likelihood penalty while leaving detectability essentially intact in our regime of 100-token sequences.
