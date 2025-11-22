@@ -1,0 +1,8 @@
+{
+  "classifier_auc": 0.8858900000000001,
+  "detector_auc": 1.0,
+  "test_size": 2000,
+  "train_size": 6800,
+  "val_size": 1200,
+  "notes": "Classifier trained on 10k sequences (5k per class)."
+}

@@ -1,0 +1,29 @@
+
+Python:
+We will use PyTorch and Python 3.12 for our models.
+create a local conda env for this and activate to run for this project. Generate requirements file as needed.
+
+Directions:
+use HW8_instruction.html for the hw instructions.
+Follow the instructions to build this project.
+Make sure you Document your attempt.
+
+Follow the following:
+
+1. save a running interaction_record.md  for all our codex prompts.
+2. Keep a running to-do list of everything in this prompt until completion.
+3. Create a report.md  similar to  ../hw3/report.md  and ../hw7/report.md as a baseline. Make sure to answer the questions asked and plots.
+4. Use MPS for Mac with Nvidia GPU support and CPU as fallback.
+5. We need some type of percentage done or val data during training so we know how many epochs we have covered or where we are in the training process.
+training process.
+7. Create a report directory.
+8. Create a scripts directory for our code.
+8. Keep a report data directory for intermediate files.
+9. Add the version of codex to the report and interaction report
+
+
+After initial build and training:
+
+We will now add additional experiments; the optional section.
+Make a todo list and answer the questions.
+Add a new section for the experiments.
