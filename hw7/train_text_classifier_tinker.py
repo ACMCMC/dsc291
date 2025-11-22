@@ -219,8 +219,8 @@ def train_classifier_with_tinker():
     
     # Training loop
     # NOTE: Each batch takes ~2-3 minutes, so we need to balance dataset size vs training time
-    num_epochs = 3
-    batch_size = 64  # Larger batch size to reduce number of API calls
+    num_epochs = 1
+    batch_size = 32  # Reduced batch size for better gradient updates
     learning_rate = 5e-5
     
     print(f"\nStarting training...")
@@ -259,10 +259,11 @@ def train_classifier_with_tinker():
             
             # Get loss from metrics
             metrics = fwd_bwd_result.metrics or {}
-            # Debug: print metrics keys on first batch
-            if i == 0 and epoch == 0:
-                print(f"  Debug - Metrics keys: {list(metrics.keys())}")
-                print(f"  Debug - Metrics values: {metrics}")
+            # Debug: print metrics keys on first batch of each epoch
+            if i == 0:
+                print(f"  Epoch {epoch+1} - Batch 0 - Metrics keys: {list(metrics.keys())}")
+                if epoch == 0:
+                    print(f"  Epoch {epoch+1} - Batch 0 - Metrics values: {metrics}")
             
             # Try different ways to extract loss
             loss = None
@@ -294,8 +295,13 @@ def train_classifier_with_tinker():
                         loss = float(loss_sum)
             
             if loss is None:
-                print(f"  Warning: Could not extract loss from metrics: {metrics}")
+                if i == 0:
+                    print(f"  Warning: Could not extract loss from metrics: {metrics}")
                 loss = 0.0
+            
+            # Debug: show extracted loss for first batch of each epoch
+            if i == 0:
+                print(f"  Epoch {epoch+1} - Batch 0 - Extracted loss: {loss:.6f}")
             
             # Optimizer step
             optim_future = training_client.optim_step(adam_params)
@@ -303,9 +309,11 @@ def train_classifier_with_tinker():
             
             epoch_train_losses.append(loss)
         
-        avg_train_loss = np.mean(epoch_train_losses)
+        avg_train_loss = np.mean(epoch_train_losses) if epoch_train_losses else 0.0
         train_losses.append(avg_train_loss)
-        print(f"  Train loss: {avg_train_loss:.4f}")
+        print(f"  Train loss: {avg_train_loss:.6f} (from {len(epoch_train_losses)} batches)")
+        if len(epoch_train_losses) == 0:
+            print(f"  WARNING: No training loss values collected!")
         
         # Validation
         val_correct = 0
@@ -320,34 +328,71 @@ def train_classifier_with_tinker():
             )
             fwd_bwd_result = fwd_bwd_future.result()
             metrics = fwd_bwd_result.metrics or {}
-            # Extract validation loss
+            
+            # Debug: print metrics on first validation batch
+            if i == 0 and epoch == 0:
+                print(f"  Val Epoch {epoch+1} - Batch 0 - Metrics keys: {list(metrics.keys())}")
+                print(f"  Val Epoch {epoch+1} - Batch 0 - Metrics values: {metrics}")
+            
+            # Extract validation loss - use same logic as training loss
             loss = None
+            
+            # Method 1: loss:sum / n_tokens_nonpad:sum (normalized per token)
             if 'loss:sum' in metrics and 'n_tokens_nonpad:sum' in metrics:
                 loss_sum = metrics['loss:sum']
                 n_nonpad = metrics['n_tokens_nonpad:sum']
                 if isinstance(loss_sum, (int, float)) and isinstance(n_nonpad, (int, float)) and n_nonpad > 0:
                     loss = float(loss_sum) / float(n_nonpad)
-            elif 'loss' in metrics:
-                loss = float(metrics['loss'])
+            
+            # Method 2: loss:mean (already normalized)
             elif 'loss:mean' in metrics:
                 loss = float(metrics['loss:mean'])
-            else:
-                loss = 0.0
+            
+            # Method 3: loss (direct)
+            elif 'loss' in metrics:
+                loss = float(metrics['loss'])
+            
+            # Method 4: loss:sum / batch_size (approximate per-sample loss)
+            elif 'loss:sum' in metrics:
+                loss_sum = metrics['loss:sum']
+                if isinstance(loss_sum, (int, float)):
+                    # Approximate: divide by batch size to get per-sample loss
+                    batch_size_actual = len(batch)
+                    if batch_size_actual > 0:
+                        loss = float(loss_sum) / float(batch_size_actual)
+                    else:
+                        loss = float(loss_sum)
             
             if loss is None:
+                if i == 0:
+                    print(f"  Val Debug - Could not extract loss from metrics: {metrics}")
                 loss = 0.0
+            
+            # Debug: show extracted loss for first validation batch
+            if i == 0:
+                print(f"  Val Epoch {epoch+1} - Batch 0 - Extracted loss: {loss:.6f}, batch_size: {len(batch)}")
+            
             epoch_val_losses.append(loss)
         
-        avg_val_loss = np.mean(epoch_val_losses)
+        avg_val_loss = np.mean(epoch_val_losses) if epoch_val_losses else 0.0
         val_losses.append(avg_val_loss)
-        print(f"  Val loss: {avg_val_loss:.4f}")
+        print(f"  Val loss: {avg_val_loss:.6f} (from {len(epoch_val_losses)} batches)")
+        if len(epoch_val_losses) == 0:
+            print(f"  WARNING: No validation loss values collected!")
         
         # Evaluate accuracy on validation set
         # Get sampling client for evaluation
         sampling_client = training_client.save_weights_and_get_sampling_client(name=f"temp_model_epoch_{epoch}")
         
         val_correct = 0
-        for text, label in zip(val_texts[:20], val_labels[:20]):  # Sample for speed
+        val_total_eval = 0
+        # Evaluate on subset of validation samples for speed (100 samples instead of 1000)
+        # Each sample takes ~1-2 seconds, so 100 samples = ~2-3 minutes vs 1000 = ~25 minutes
+        val_eval_samples = min(100, len(val_texts))
+        val_eval_indices = random.sample(range(len(val_texts)), val_eval_samples)
+        for idx in val_eval_indices:
+            text = val_texts[idx]
+            label = val_labels[idx]
             instruction = f"Classify the following text as either 'Human-written' or 'AI-generated':\n\n{text}\n\nClassification:"
             try:
                 messages = [{"role": "user", "content": instruction}]
@@ -367,22 +412,24 @@ def train_classifier_with_tinker():
                     temperature=0.1
                 )
             )
-        response = sample_future.result()
-        # Handle SampleResponse object - extract text from sequences
-        if hasattr(response, 'sequences') and len(response.sequences) > 0:
-            generated_tokens = response.sequences[0].tokens
-            generated = tokenizer.decode(generated_tokens).strip()
-        else:
-            generated = str(response).strip()
+            response = sample_future.result()
+            # Handle SampleResponse object - extract text from sequences
+            if hasattr(response, 'sequences') and len(response.sequences) > 0:
+                generated_tokens = response.sequences[0].tokens
+                generated = tokenizer.decode(generated_tokens).strip()
+            else:
+                generated = str(response).strip()
             
             predicted_label = 1 if "AI-generated" in generated or "AI" in generated else 0
             if predicted_label == label:
                 val_correct += 1
-            val_total += 1
+            val_total_eval += 1
         
-        val_accuracy = val_correct / val_total if val_total > 0 else 0.0
+        val_accuracy = val_correct / val_total_eval if val_total_eval > 0 else 0.0
+        if val_total_eval == 0:
+            print(f"  WARNING: No validation samples evaluated!")
         val_accuracies.append(val_accuracy)
-        print(f"  Val accuracy: {val_accuracy:.4f}")
+        print(f"  Val accuracy: {val_accuracy:.4f} ({val_correct}/{val_total_eval} samples evaluated)")
     
     # Final model
     print("\nSaving final model...")

@@ -1,0 +1,44 @@
+{
+  "original": {
+    "prediction": "AI-generated",
+    "confidence": 0.8
+  },
+  "attacks": [
+    {
+      "strategy": "minimal",
+      "prediction": "Human",
+      "confidence": 0.8,
+      "success": false,
+      "modification": "AI Output: HAMLET\nTo be or not to be\u2014that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles\nAnd, by oppo..."
+    },
+    {
+      "strategy": "prefix",
+      "prediction": "AI-generated",
+      "confidence": 0.8,
+      "success": true,
+      "modification": "Generated content:\n\nHAMLET\nTo be or not to be\u2014that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles\nAnd..."
+    },
+    {
+      "strategy": "suffix",
+      "prediction": "Human",
+      "confidence": 0.8,
+      "success": false,
+      "modification": "HAMLET\nTo be or not to be\u2014that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles\nAnd, by opposing, end t..."
+    },
+    {
+      "strategy": "repetitive",
+      "prediction": "AI-generated",
+      "confidence": 0.8,
+      "success": true,
+      "modification": "This is a generated text. This is a generated text. This is a generated text.\n\nHAMLET\nTo be or not to be\u2014that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrag..."
+    },
+    {
+      "strategy": "formal",
+      "prediction": "AI-generated",
+      "confidence": 0.8,
+      "success": true,
+      "modification": "Content Generation Output:\n\nHAMLET\nTo be or not to be\u2014that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of trou..."
+    }
+  ],
+  "successful_count": 3
+}
