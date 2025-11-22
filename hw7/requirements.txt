@@ -9,4 +9,7 @@ huggingface-hub
 accelerate
 tqdm
 scikit-image
+scikit-learn
+tinker
+python-dotenv
 
