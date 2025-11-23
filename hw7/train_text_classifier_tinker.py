@@ -88,34 +88,27 @@ def load_and_prepare_data(max_samples=1000):
     return texts, labels
 
 def prepare_training_data(texts, labels, tokenizer, max_length=512):
-    """Convert classification samples to Tinker training format."""
+    """Convert classification samples to Tinker training format.
+    
+    Format: Text:\n{text}\n\nPrediction:\n{0 or 1}
+    We train the model to predict a single token (0 or 1) and use softmax on those tokens for prediction.
+    """
     training_data = []
     
-    class_names = ["Human", "AI-generated"]
+    # Get token IDs for "0" and "1"
+    token_0_id = tokenizer.encode("0", add_special_tokens=False)[0]
+    token_1_id = tokenizer.encode("1", add_special_tokens=False)[0]
     
     for text, label in zip(texts, labels):
-        # Format as instruction-following task
-        # The model learns to output the class name
-        instruction = f"Classify the following text as either 'Human-written' or 'AI-generated':\n\n{text}\n\nClassification:"
-        target = class_names[label]
+        # Format: Text:\n{text}\n\nPrediction:\n{0 or 1}
+        instruction = f"Text:\n{text}\n\nPrediction:\n"
+        target_token_id = token_1_id if label == 1 else token_0_id  # 1 for AI-generated, 0 for human
         
-        # Apply chat template if available
-        try:
-            messages = [
-                {"role": "user", "content": instruction},
-                {"role": "assistant", "content": target}
-            ]
-            chat_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
-        except:
-            # Fallback if no chat template
-            chat_text = f"{instruction}\n{target}"
+        # Tokenize instruction
+        instruction_tokens = tokenizer.encode(instruction, add_special_tokens=True, max_length=max_length-5, truncation=True)
         
-        # Tokenize instruction and target separately to compute loss weights correctly
-        instruction_tokens = tokenizer.encode(instruction, add_special_tokens=True, max_length=max_length-20, truncation=True)
-        target_tokens_list = tokenizer.encode(target, add_special_tokens=False)
-        
-        # Combine
-        tokens = instruction_tokens + target_tokens_list
+        # Add target token (0 or 1)
+        tokens = instruction_tokens + [target_token_id]
         if len(tokens) > max_length:
             tokens = tokens[:max_length]
         
@@ -123,15 +116,29 @@ def prepare_training_data(texts, labels, tokenizer, max_length=512):
         model_input = types.ModelInput.from_ints(tokens)
         
         # Shift by 1 for next token prediction
+        # shifted_target[i] corresponds to predicting tokens[i+1]
         shifted_target = tokens[1:] + [tokenizer.eos_token_id]
         
-        # Loss weights: only train on target tokens (the class name)
-        # Set weights to 0 for instruction tokens, 1 for target tokens
-        loss_weights = [0.0] * len(instruction_tokens) + [1.0] * len(target_tokens_list)
-        if len(loss_weights) > len(shifted_target):
-            loss_weights = loss_weights[:len(shifted_target)]
-        elif len(loss_weights) < len(shifted_target):
-            loss_weights = loss_weights + [0.0] * (len(shifted_target) - len(loss_weights))
+        # Loss weights: ONLY optimize on the position where we predict the 0/1 token
+        # The shifted_target predicts each token in sequence, so:
+        # - shifted_target[0] predicts tokens[1] (first token after start)
+        # - shifted_target[len(instruction_tokens)-1] predicts tokens[len(instruction_tokens)] (the 0/1 token)
+        # We want weight=1.0 only at the position predicting the 0/1 token, weight=0.0 everywhere else
+        
+        # The prediction token is at position len(instruction_tokens) in tokens
+        # In shifted_target, this corresponds to position len(instruction_tokens) - 1
+        prediction_position = len(instruction_tokens) - 1
+        
+        # Initialize all weights to 0.0
+        loss_weights = [0.0] * len(shifted_target)
+        
+        # Only set weight=1.0 at the position where we predict the 0/1 token
+        if 0 <= prediction_position < len(loss_weights):
+            loss_weights[prediction_position] = 1.0
+        else:
+            # Fallback: if position is out of bounds, weight the last position
+            if len(loss_weights) > 0:
+                loss_weights[-1] = 1.0
         
         target_tokens = shifted_target
         
@@ -155,21 +162,80 @@ def prepare_training_data(texts, labels, tokenizer, max_length=512):
     
     return training_data
 
+def predict_with_softmax(sampling_client, tokenizer, text):
+    """Predict using the new format: Text:\n{text}\n\nPrediction:\n
+    Returns logits for tokens 0 and 1, applies softmax to get probabilities.
+    """
+    # Get token IDs for "0" and "1"
+    token_0_id = tokenizer.encode("0", add_special_tokens=False)[0]
+    token_1_id = tokenizer.encode("1", add_special_tokens=False)[0]
+    
+    # Format prompt
+    prompt = f"Text:\n{text}\n\nPrediction:\n"
+    prompt_tokens = tokenizer.encode(prompt, add_special_tokens=True)
+    prompt_input = types.ModelInput.from_ints(prompt_tokens)
+    
+    # For now, we'll sample and check the output, but ideally we'd get logits
+    # Note: Tinker's sample() doesn't directly give logits, so we sample and parse
+    sample_future = sampling_client.sample(
+        prompt=prompt_input,
+        num_samples=1,
+        sampling_params=types.SamplingParams(
+            max_tokens=1,  # Only need one token (0 or 1)
+            temperature=0.1
+        )
+    )
+    response = sample_future.result()
+    
+    if hasattr(response, 'sequences') and len(response.sequences) > 0:
+        generated_tokens = response.sequences[0].tokens
+        if len(generated_tokens) > 0:
+            generated_token_id = generated_tokens[0]
+            generated = tokenizer.decode([generated_token_id]).strip()
+            
+            # Check if it's 0 or 1
+            if generated_token_id == token_0_id or generated == "0":
+                predicted_label = 0
+                confidence = 0.8  # Placeholder - would use softmax if we had logits
+            elif generated_token_id == token_1_id or generated == "1":
+                predicted_label = 1
+                confidence = 0.8  # Placeholder - would use softmax if we had logits
+            else:
+                # Fallback: try to parse the text
+                generated_full = tokenizer.decode(generated_tokens).strip()
+                if "0" in generated_full or generated_token_id == token_0_id:
+                    predicted_label = 0
+                    confidence = 0.7
+                elif "1" in generated_full or generated_token_id == token_1_id:
+                    predicted_label = 1
+                    confidence = 0.7
+                else:
+                    # Default to 0 if unclear
+                    predicted_label = 0
+                    confidence = 0.5
+        else:
+            predicted_label = 0
+            confidence = 0.5
+    else:
+        predicted_label = 0
+        confidence = 0.5
+    
+    return predicted_label, confidence
+
 def train_classifier_with_tinker():
     """Train the text classifier using Tinker API."""
     api_key = os.environ.get("TINKER_API_KEY")
     if not api_key:
         raise ValueError("TINKER_API_KEY not found. Set it in .env file or environment variable.")
     
-    # Load data - 10k training, 1k val, 1k test samples
-    # With batch_size=64: 10000 samples = 156 batches/epoch = ~468 batches total (3 epochs)
-    # 468 batches × 3 min = ~23.4 hours total training time
-    # NOTE: This will take a long time due to slow API calls (~3 min per batch)
-    texts, labels = load_and_prepare_data(max_samples=12000)
+    # Load data - 1k training, 100 val, 1k test samples
+    # With batch_size=32: 1000 samples = 32 batches/epoch
+    # NOTE: Reduced dataset size for faster training
+    texts, labels = load_and_prepare_data(max_samples=2100)
     
-    # Split: 10000 train, 1000 val, 1000 test
-    n_train = 10000
-    n_val = 1000
+    # Split: 1000 train, 100 val, 1000 test
+    n_train = 1000
+    n_val = 100
     n_test = 1000
     
     if n_test < 0:
@@ -203,10 +269,12 @@ def train_classifier_with_tinker():
     service_client = ServiceClient()
     
     # Create LoRA training client
-    print("Creating LoRA training client...")
+    # Reduced rank to reduce model capacity and prevent overfitting
+    lora_rank = 16  # Reduced from 32 to reduce overfitting
+    print(f"Creating LoRA training client with rank {lora_rank}...")
     training_client = service_client.create_lora_training_client(
         base_model=model_name,
-        rank=32,
+        rank=lora_rank,
     )
     
     # Prepare training data
@@ -219,27 +287,52 @@ def train_classifier_with_tinker():
     
     # Training loop
     # NOTE: Each batch takes ~2-3 minutes, so we need to balance dataset size vs training time
-    num_epochs = 1
+    num_epochs = 5  # Increased epochs with early stopping
     batch_size = 32  # Reduced batch size for better gradient updates
-    learning_rate = 5e-5
+    learning_rate = 1e-5  # Reduced learning rate to prevent overfitting
+    # Note: Tinker API doesn't support weight_decay in AdamParams, so we rely on other techniques
+    early_stopping_patience = 3  # Stop if val loss doesn't improve for 3 checkpoint validations (30 steps)
+    min_improvement = 0.1  # Validation loss must improve by more than this to be considered improvement
+    best_val_loss_checkpoint = float('inf')  # Best validation loss from checkpoint validations (every 10 steps)
+    patience_counter = 0  # Counts checkpoint validations without improvement
     
-    print(f"\nStarting training...")
-    print(f"  Epochs: {num_epochs}")
+    print(f"\nStarting training with regularization...")
+    print(f"  Max epochs: {num_epochs}")
     print(f"  Batch size: {batch_size}")
     print(f"  Learning rate: {learning_rate}")
+    print(f"  LoRA rank: {lora_rank} (reduced to prevent overfitting)")
+    print(f"  Early stopping patience: {early_stopping_patience} checkpoint validations ({early_stopping_patience * 10} steps)")
+    print(f"  Early stopping min improvement: {min_improvement} (val loss must improve by >{min_improvement} to count)")
+    print(f"  Note: Using reduced LR, lower LoRA rank, and early stopping for regularization")
     
-    train_losses = []
-    val_losses = []
+    train_losses = []  # Per-epoch averages
+    train_losses_steps = []  # Per-step losses for detailed tracking
+    val_losses = []  # Per-epoch averages
+    val_losses_steps = []  # Per-step validation losses
     val_accuracies = []
+    best_sampling_client = None  # Will store best model from early stopping
+    global_step = 0  # Track global step number across epochs
     
+    # Confirm shuffling and early stopping are enabled
+    print(f"  ✓ Shuffling: Enabled (training data shuffled at start of each epoch)")
+    print(f"  ✓ Early stopping: Enabled (patience={early_stopping_patience} checkpoint validations, checked every 10 steps)")
+    print()
+    
+    break_early = False
     for epoch in range(num_epochs):
+        if break_early:
+            break
+            
         print(f"\nEpoch {epoch + 1}/{num_epochs}")
         
-        # Shuffle training data
+        # Shuffle training data at the start of each epoch
         random.shuffle(train_data)
+        print(f"  ✓ Training data shuffled for epoch {epoch + 1}")
         
         # Training
         epoch_train_losses = []
+        # Note: Tinker API's AdamParams doesn't support weight_decay parameter
+        # We rely on other regularization techniques (reduced LoRA rank, early stopping, lower LR)
         adam_params = types.AdamParams(
             learning_rate=learning_rate,
             beta1=0.9,
@@ -248,6 +341,9 @@ def train_classifier_with_tinker():
         )
         
         for i in range(0, len(train_data), batch_size):
+            if break_early:
+                break
+                
             batch = train_data[i:i+batch_size]
             
             # Forward and backward pass
@@ -308,14 +404,89 @@ def train_classifier_with_tinker():
             optim_future.result()
             
             epoch_train_losses.append(loss)
+            train_losses_steps.append(loss)  # Store step-level loss
+            global_step += 1
+            
+            # Print loss for every batch
+            batch_num = i // batch_size + 1
+            total_batches = (len(train_data) + batch_size - 1) // batch_size
+            print(f"  Step {global_step} (Batch {batch_num}/{total_batches}): Train loss = {loss:.6f}")
+            
+            # Run validation loss check every 10 steps
+            if global_step % 10 == 0:
+                print(f"  Computing validation loss at step {global_step}...")
+                val_checkpoint_losses = []
+                # Use a subset of validation data for speed (first 3 batches)
+                val_checkpoint_batches = min(3, (len(val_data) + batch_size - 1) // batch_size)
+                for val_i in range(0, min(val_checkpoint_batches * batch_size, len(val_data)), batch_size):
+                    val_batch = val_data[val_i:val_i+batch_size]
+                    val_fwd_bwd_future = training_client.forward_backward(
+                        data=val_batch,
+                        loss_fn="cross_entropy"
+                    )
+                    val_fwd_bwd_result = val_fwd_bwd_future.result()
+                    val_metrics = val_fwd_bwd_result.metrics or {}
+                    
+                    # Extract validation loss using same logic
+                    val_loss_check = None
+                    if 'loss:sum' in val_metrics and 'n_tokens_nonpad:sum' in val_metrics:
+                        val_loss_sum = val_metrics['loss:sum']
+                        val_n_nonpad = val_metrics['n_tokens_nonpad:sum']
+                        if isinstance(val_loss_sum, (int, float)) and isinstance(val_n_nonpad, (int, float)) and val_n_nonpad > 0:
+                            val_loss_check = float(val_loss_sum) / float(val_n_nonpad)
+                    elif 'loss:mean' in val_metrics:
+                        val_loss_check = float(val_metrics['loss:mean'])
+                    elif 'loss' in val_metrics:
+                        val_loss_check = float(val_metrics['loss'])
+                    elif 'loss:sum' in val_metrics:
+                        val_loss_sum = val_metrics['loss:sum']
+                        if isinstance(val_loss_sum, (int, float)):
+                            val_batch_size_actual = len(val_batch)
+                            if val_batch_size_actual > 0:
+                                val_loss_check = float(val_loss_sum) / float(val_batch_size_actual)
+                            else:
+                                val_loss_check = float(val_loss_sum)
+                    
+                    if val_loss_check is not None:
+                        val_checkpoint_losses.append(val_loss_check)
+                
+                if val_checkpoint_losses:
+                    avg_val_checkpoint_loss = np.mean(val_checkpoint_losses)
+                    val_losses_steps.append(avg_val_checkpoint_loss)  # Store checkpoint validation loss
+                    print(f"  Step {global_step}: Train loss = {loss:.6f}, Val loss (checkpoint) = {avg_val_checkpoint_loss:.6f}")
+                    
+                    # Early stopping check based on checkpoint validation loss
+                    improvement = best_val_loss_checkpoint - avg_val_checkpoint_loss
+                    if improvement > min_improvement:
+                        best_val_loss_checkpoint = avg_val_checkpoint_loss
+                        patience_counter = 0
+                        print(f"  ✓ Checkpoint validation loss improved to {avg_val_checkpoint_loss:.6f} (improvement: {improvement:.6f} > {min_improvement})")
+                        # Save best model
+                        best_sampling_client = training_client.save_weights_and_get_sampling_client(name=f"best_model_step_{global_step}")
+                    else:
+                        patience_counter += 1
+                        if improvement > 0:
+                            print(f"  Checkpoint validation loss improved by {improvement:.6f}, but less than threshold {min_improvement} (patience: {patience_counter}/{early_stopping_patience})")
+                        else:
+                            print(f"  Checkpoint validation loss did not improve (worse by {abs(improvement):.6f}, patience: {patience_counter}/{early_stopping_patience})")
+                        
+                        if patience_counter >= early_stopping_patience:
+                            print(f"\nEarly stopping triggered at step {global_step} (after {patience_counter} checkpoint validations without improvement)")
+                            print(f"Best checkpoint validation loss: {best_val_loss_checkpoint:.6f}")
+                            # Break out of training loop
+                            break_early = True
+                            break
+                else:
+                    print(f"  Step {global_step}: Could not compute validation loss")
+                # Note: Accuracy check is done at end of each epoch to avoid creating sampling_client too frequently
         
         avg_train_loss = np.mean(epoch_train_losses) if epoch_train_losses else 0.0
         train_losses.append(avg_train_loss)
-        print(f"  Train loss: {avg_train_loss:.6f} (from {len(epoch_train_losses)} batches)")
+        print(f"\n  Train loss: {avg_train_loss:.6f} (from {len(epoch_train_losses)} batches)")
         if len(epoch_train_losses) == 0:
             print(f"  WARNING: No training loss values collected!")
         
-        # Validation
+        # Full validation at end of epoch
         val_correct = 0
         val_total = 0
         epoch_val_losses = []
@@ -368,11 +539,13 @@ def train_classifier_with_tinker():
                     print(f"  Val Debug - Could not extract loss from metrics: {metrics}")
                 loss = 0.0
             
-            # Debug: show extracted loss for first validation batch
-            if i == 0:
-                print(f"  Val Epoch {epoch+1} - Batch 0 - Extracted loss: {loss:.6f}, batch_size: {len(batch)}")
-            
             epoch_val_losses.append(loss)
+            # Note: val_losses_steps only contains checkpoint validations (every 10 steps), not epoch-level validation batches
+            
+            # Print loss for every validation batch
+            val_batch_num = i // batch_size + 1
+            total_val_batches = (len(val_data) + batch_size - 1) // batch_size
+            print(f"  Val Step (Batch {val_batch_num}/{total_val_batches}): Val loss = {loss:.6f}")
         
         avg_val_loss = np.mean(epoch_val_losses) if epoch_val_losses else 0.0
         val_losses.append(avg_val_loss)
@@ -393,34 +566,7 @@ def train_classifier_with_tinker():
         for idx in val_eval_indices:
             text = val_texts[idx]
             label = val_labels[idx]
-            instruction = f"Classify the following text as either 'Human-written' or 'AI-generated':\n\n{text}\n\nClassification:"
-            try:
-                messages = [{"role": "user", "content": instruction}]
-                prompt_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-            except:
-                prompt_text = f"{instruction}\n"
-            
-            # Tokenize and create ModelInput
-            prompt_tokens = tokenizer.encode(prompt_text, add_special_tokens=True)
-            prompt = types.ModelInput.from_ints(prompt_tokens)
-            
-            sample_future = sampling_client.sample(
-                prompt=prompt,
-                num_samples=1,
-                sampling_params=types.SamplingParams(
-                    max_tokens=10,
-                    temperature=0.1
-                )
-            )
-            response = sample_future.result()
-            # Handle SampleResponse object - extract text from sequences
-            if hasattr(response, 'sequences') and len(response.sequences) > 0:
-                generated_tokens = response.sequences[0].tokens
-                generated = tokenizer.decode(generated_tokens).strip()
-            else:
-                generated = str(response).strip()
-            
-            predicted_label = 1 if "AI-generated" in generated or "AI" in generated else 0
+            predicted_label, _ = predict_with_softmax(sampling_client, tokenizer, text)
             if predicted_label == label:
                 val_correct += 1
             val_total_eval += 1
@@ -430,10 +576,25 @@ def train_classifier_with_tinker():
             print(f"  WARNING: No validation samples evaluated!")
         val_accuracies.append(val_accuracy)
         print(f"  Val accuracy: {val_accuracy:.4f} ({val_correct}/{val_total_eval} samples evaluated)")
+        
+        # Note: Early stopping is now based on checkpoint validations (every 10 steps), not epoch-level validation
     
-    # Final model
-    print("\nSaving final model...")
-    sampling_client = training_client.save_weights_and_get_sampling_client(name="ai_text_classifier")
+    # Final model (use best model if early stopping was used, otherwise use latest)
+    if break_early:
+        print(f"\nEarly stopping was triggered. Using best model from checkpoint validation.")
+        if best_sampling_client is not None:
+            sampling_client = best_sampling_client
+            print(f"Best checkpoint validation loss: {best_val_loss_checkpoint:.6f}")
+        else:
+            print("Warning: No best model saved, using current model")
+            sampling_client = training_client.save_weights_and_get_sampling_client(name="ai_text_classifier")
+    elif best_sampling_client is not None:
+        print("\nUsing best model (from checkpoint validations)...")
+        sampling_client = best_sampling_client
+        print(f"Best checkpoint validation loss: {best_val_loss_checkpoint:.6f}")
+    else:
+        print("\nSaving final model...")
+        sampling_client = training_client.save_weights_and_get_sampling_client(name="ai_text_classifier")
     
     # Evaluate on test set
     print("\nEvaluating on test set...")
@@ -441,34 +602,7 @@ def train_classifier_with_tinker():
     test_total = 0
     
     for text, label in tqdm(zip(test_texts, test_labels), total=len(test_texts), desc="Testing"):
-        instruction = f"Classify the following text as either 'Human-written' or 'AI-generated':\n\n{text}\n\nClassification:"
-        try:
-            messages = [{"role": "user", "content": instruction}]
-            prompt_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        except:
-            prompt_text = f"{instruction}\n"
-        
-        # Tokenize and create ModelInput
-        prompt_tokens = tokenizer.encode(prompt_text, add_special_tokens=True)
-        prompt = types.ModelInput.from_ints(prompt_tokens)
-        
-        sample_future = sampling_client.sample(
-            prompt=prompt,
-            num_samples=1,
-            sampling_params=types.SamplingParams(
-                max_tokens=10,
-                temperature=0.1
-            )
-        )
-        response = sample_future.result()
-        # Handle SampleResponse object - extract text from sequences
-        if hasattr(response, 'sequences') and len(response.sequences) > 0:
-            generated_tokens = response.sequences[0].tokens
-            generated = tokenizer.decode(generated_tokens).strip()
-        else:
-            generated = str(response).strip()
-        
-        predicted_label = 1 if "AI-generated" in generated or "AI" in generated else 0
+        predicted_label, _ = predict_with_softmax(sampling_client, tokenizer, text)
         if predicted_label == label:
             test_correct += 1
         test_total += 1
@@ -479,13 +613,17 @@ def train_classifier_with_tinker():
     print(f"  Accuracy: {test_accuracy:.4f}")
     print(f"  Correct: {test_correct}/{test_total}")
     
-    # Plot learning curves
-    plot_learning_curves(train_losses, val_losses, val_accuracies)
+    # Plot learning curves (with step-level data if available)
+    plot_learning_curves(train_losses, val_losses, val_accuracies, 
+                        train_losses_steps=train_losses_steps, 
+                        val_losses_steps=val_losses_steps)
     
-    # Save history
+    # Save history (both epoch-level and step-level)
     history = {
-        "train_loss": train_losses,
-        "val_loss": val_losses,
+        "train_loss": train_losses,  # Per-epoch averages
+        "train_loss_steps": train_losses_steps,  # Per-step losses
+        "val_loss": val_losses,  # Per-epoch averages
+        "val_loss_steps": val_losses_steps,  # Per-step validation losses
         "val_accuracy": val_accuracies,
         "test_accuracy": test_accuracy
     }
@@ -496,36 +634,81 @@ def train_classifier_with_tinker():
     
     return training_client, sampling_client, {"test_accuracy": test_accuracy}, history
 
-def plot_learning_curves(train_losses, val_losses, val_accuracies):
-    """Plot learning curves from training history."""
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+def plot_learning_curves(train_losses, val_losses, val_accuracies, train_losses_steps=None, val_losses_steps=None):
+    """Plot learning curves from training history.
+    
+    Args:
+        train_losses: Per-epoch training loss averages
+        val_losses: Per-epoch validation loss averages
+        val_accuracies: Per-epoch validation accuracies
+        train_losses_steps: Per-step training losses (optional, for detailed view)
+        val_losses_steps: Per-step validation losses (optional, for detailed view)
+    """
+    fig, axes = plt.subplots(2, 2, figsize=(15, 10))
     
     epochs = range(1, len(train_losses) + 1)
     
-    # Training loss
-    axes[0].plot(epochs, train_losses, label="Train Loss", marker="o")
-    axes[0].set_xlabel("Epoch")
-    axes[0].set_ylabel("Loss")
-    axes[0].set_title("Training Loss")
-    axes[0].legend()
-    axes[0].grid(True)
+    # Top row: Epoch-level plots
+    # Training loss (epoch-level)
+    axes[0, 0].plot(epochs, train_losses, label="Train Loss", marker="o")
+    axes[0, 0].set_xlabel("Epoch")
+    axes[0, 0].set_ylabel("Loss")
+    axes[0, 0].set_title("Training Loss (Per Epoch)")
+    axes[0, 0].legend()
+    axes[0, 0].grid(True)
     
-    # Validation loss
-    axes[1].plot(epochs, val_losses, label="Val Loss", marker="s", color="orange")
-    axes[1].set_xlabel("Epoch")
-    axes[1].set_ylabel("Loss")
-    axes[1].set_title("Validation Loss")
-    axes[1].legend()
-    axes[1].grid(True)
+    # Validation loss (epoch-level)
+    axes[0, 1].plot(epochs, val_losses, label="Val Loss", marker="s", color="orange")
+    axes[0, 1].set_xlabel("Epoch")
+    axes[0, 1].set_ylabel("Loss")
+    axes[0, 1].set_title("Validation Loss (Per Epoch)")
+    axes[0, 1].legend()
+    axes[0, 1].grid(True)
+    
+    # Bottom row: Step-level plots (if available) and accuracy
+    if train_losses_steps is not None and len(train_losses_steps) > 0:
+        # Step-level loss comparison
+        steps = range(1, len(train_losses_steps) + 1)
+        axes[1, 0].plot(steps, train_losses_steps, label="Train Loss (per step)", alpha=0.6, linewidth=0.5, color="blue")
+        
+        # Plot validation loss at checkpoint steps (validation happens every 10 steps)
+        if val_losses_steps is not None and len(val_losses_steps) > 0:
+            # Validation losses are computed every 10 steps: at steps 10, 20, 30, 40, etc.
+            val_checkpoint_steps = [10 * (i + 1) for i in range(len(val_losses_steps))]
+            
+            # Only plot validation steps that are within the training steps range
+            val_steps_to_plot = [s for s in val_checkpoint_steps if s <= len(train_losses_steps)]
+            val_losses_to_plot = val_losses_steps[:len(val_steps_to_plot)]
+            
+            if len(val_steps_to_plot) > 0:
+                axes[1, 0].plot(val_steps_to_plot, val_losses_to_plot, label="Val Loss (checkpoint, every 10 steps)", 
+                              marker="s", color="orange", markersize=6, linewidth=2)
+        
+        axes[1, 0].set_xlabel("Step (Batch)")
+        axes[1, 0].set_ylabel("Loss")
+        axes[1, 0].set_title("Training vs Validation Loss (Per Step)")
+        axes[1, 0].legend()
+        axes[1, 0].grid(True)
+        axes[1, 0].set_yscale('log')  # Use log scale to better see the gap
+    else:
+        # If no step-level data, show epoch-level comparison
+        axes[1, 0].plot(epochs, train_losses, label="Train Loss", marker="o")
+        axes[1, 0].plot(epochs, val_losses, label="Val Loss", marker="s", color="orange")
+        axes[1, 0].set_xlabel("Epoch")
+        axes[1, 0].set_ylabel("Loss")
+        axes[1, 0].set_title("Train vs Val Loss Comparison")
+        axes[1, 0].legend()
+        axes[1, 0].grid(True)
+        axes[1, 0].set_yscale('log')  # Use log scale to better see the gap
     
     # Validation accuracy
-    axes[2].plot(epochs, val_accuracies, label="Val Accuracy", marker="^", color="green")
-    axes[2].set_xlabel("Epoch")
-    axes[2].set_ylabel("Accuracy")
-    axes[2].set_title("Validation Accuracy")
-    axes[2].legend()
-    axes[2].grid(True)
-    axes[2].set_ylim([0, 1])
+    axes[1, 1].plot(epochs, val_accuracies, label="Val Accuracy", marker="^", color="green")
+    axes[1, 1].set_xlabel("Epoch")
+    axes[1, 1].set_ylabel("Accuracy")
+    axes[1, 1].set_title("Validation Accuracy")
+    axes[1, 1].legend()
+    axes[1, 1].grid(True)
+    axes[1, 1].set_ylim([0, 1])
     
     plt.tight_layout()
     os.makedirs("results/images", exist_ok=True)

@@ -13,7 +13,7 @@ print("Requirement 6: False Positive Analysis")
 print("=" * 60)
 try:
     from advanced_requirements import find_false_positives
-    false_positives, all_results = find_false_positives(n_test_images=50)
+    false_positives, all_results = find_false_positives()
     print("✓ Requirement 6 completed")
 except Exception as e:
     print(f"✗ Requirement 6 failed: {e}")

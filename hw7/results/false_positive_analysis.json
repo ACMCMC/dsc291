@@ -1,357 +1,57 @@
 {
-  "total_tested": 50,
-  "false_positives_count": 0,
-  "false_positives": [],
+  "total_tested": 3,
+  "false_positives_count": 2,
+  "false_positives": [
+    {
+      "image_id": 1,
+      "image_filename": "pexels-alan-george-939850-32798644.jpg",
+      "image_path": "custom_true_images/pexels-alan-george-939850-32798644.jpg",
+      "true_label": "Real",
+      "predicted_label": "AI-generated",
+      "confidence": 0.6685848236083984,
+      "is_false_positive": true,
+      "saved_path": "results/false_positives/false_positive_1_pexels-alan-george-939850-32798644.jpg"
+    },
+    {
+      "image_id": 3,
+      "image_filename": "pexels-dmytkopl-34553204.jpg",
+      "image_path": "custom_true_images/pexels-dmytkopl-34553204.jpg",
+      "true_label": "Real",
+      "predicted_label": "AI-generated",
+      "confidence": 0.9183732867240906,
+      "is_false_positive": true,
+      "saved_path": "results/false_positives/false_positive_2_pexels-dmytkopl-34553204.jpg"
+    }
+  ],
   "all_results": [
     {
       "image_id": 1,
+      "image_filename": "pexels-alan-george-939850-32798644.jpg",
+      "image_path": "custom_true_images/pexels-alan-george-939850-32798644.jpg",
       "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9951459765434265,
-      "is_false_positive": false
+      "predicted_label": "AI-generated",
+      "confidence": 0.6685848236083984,
+      "is_false_positive": true,
+      "saved_path": "results/false_positives/false_positive_1_pexels-alan-george-939850-32798644.jpg"
     },
     {
       "image_id": 2,
+      "image_filename": "pexels-bayfilm9-19640230.jpg",
+      "image_path": "custom_true_images/pexels-bayfilm9-19640230.jpg",
       "true_label": "Real",
       "predicted_label": "Real",
-      "confidence": 0.9943788647651672,
+      "confidence": 0.9799826145172119,
       "is_false_positive": false
     },
     {
       "image_id": 3,
+      "image_filename": "pexels-dmytkopl-34553204.jpg",
+      "image_path": "custom_true_images/pexels-dmytkopl-34553204.jpg",
       "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.999388575553894,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 4,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9961637258529663,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 5,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9920840263366699,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 6,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.999784529209137,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 7,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9996967315673828,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 8,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9956817626953125,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 9,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9916218519210815,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 10,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9997904896736145,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 11,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9991692304611206,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 12,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9974557757377625,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 13,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9921471476554871,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 14,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9993890523910522,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 15,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9998801946640015,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 16,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9926944971084595,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 17,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9994695782661438,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 18,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9989457726478577,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 19,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9968724846839905,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 20,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9993877410888672,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 21,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9979709982872009,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 22,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.999889612197876,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 23,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9999321699142456,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 24,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9998753070831299,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 25,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9982448816299438,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 26,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9947787523269653,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 27,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9998738765716553,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 28,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9989399313926697,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 29,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9990774393081665,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 30,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9986190795898438,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 31,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9995033740997314,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 32,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9979647397994995,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 33,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9985609650611877,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 34,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9996284246444702,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 35,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9921166300773621,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 36,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9977927207946777,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 37,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9992378950119019,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 38,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9981073141098022,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 39,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9646740555763245,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 40,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9857299327850342,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 41,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9998364448547363,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 42,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9996930360794067,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 43,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9998723268508911,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 44,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9997269511222839,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 45,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9990465044975281,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 46,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9844616055488586,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 47,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9888334274291992,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 48,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9994801878929138,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 49,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9963678121566772,
-      "is_false_positive": false
-    },
-    {
-      "image_id": 50,
-      "true_label": "Real",
-      "predicted_label": "Real",
-      "confidence": 0.9998724460601807,
-      "is_false_positive": false
+      "predicted_label": "AI-generated",
+      "confidence": 0.9183732867240906,
+      "is_false_positive": true,
+      "saved_path": "results/false_positives/false_positive_2_pexels-dmytkopl-34553204.jpg"
     }
   ]
 }

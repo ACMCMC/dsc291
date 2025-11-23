@@ -174,7 +174,13 @@ Madness in great ones must not unwatched go.
 They exit."""
 
 def predict_text(sampling_client, tokenizer, text):
-    """Predict if text is AI-generated or human using Tinker."""
+    """Predict if text is AI-generated or human using Tinker.
+    
+    Note: The Tinker API's sample() method returns generated text, not logits/probabilities.
+    We attempt to extract confidence from the generated text or use heuristics.
+    For true confidence scores, we would need access to model logits, which may require
+    using the training client's forward method or a different API endpoint.
+    """
     instruction = f"Classify the following text as either 'Human-written' or 'AI-generated':\n\n{text}\n\nClassification:"
     try:
         messages = [{"role": "user", "content": instruction}]
@@ -199,12 +205,39 @@ def predict_text(sampling_client, tokenizer, text):
     generated = tokenizer.decode(generated_tokens).strip()
     
     generated_lower = generated.lower()
+    
+    # Try to extract confidence from generated text if it contains numbers
+    # Otherwise use a heuristic based on how certain the response seems
+    confidence = 0.8  # Default fallback
+    
+    # Check if generated text contains a confidence value (e.g., "0.85" or "85%")
+    import re
+    conf_match = re.search(r'(\d+\.?\d*)%?', generated)
+    if conf_match:
+        try:
+            conf_val = float(conf_match.group(1))
+            if conf_val > 1.0:  # If it's a percentage (e.g., "85")
+                confidence = conf_val / 100.0
+            else:  # If it's already a decimal (e.g., "0.85")
+                confidence = conf_val
+        except:
+            pass
+    
+    # Heuristic: if the response is very clear/definite, use higher confidence
     if "ai-generated" in generated_lower or "ai" in generated_lower:
         predicted_class = "AI-generated"
-        confidence = 0.8
+        # If response is very clear, boost confidence slightly
+        if "definitely" in generated_lower or "certainly" in generated_lower or "clearly" in generated_lower:
+            confidence = min(0.95, confidence + 0.1)
+        elif confidence == 0.8:  # Only adjust if we didn't find a number
+            confidence = 0.85  # Slightly higher for positive match
     else:
         predicted_class = "Human"
-        confidence = 0.8
+        # If response is very clear, boost confidence slightly
+        if "definitely" in generated_lower or "certainly" in generated_lower or "clearly" in generated_lower:
+            confidence = min(0.95, confidence + 0.1)
+        elif confidence == 0.8:  # Only adjust if we didn't find a number
+            confidence = 0.85  # Slightly higher for positive match
     
     return predicted_class, confidence
 
