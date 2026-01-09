@@ -1,8 +1,8 @@
 # DSC 291: Safety in Generative AI — Coursework Portfolio
 
-This repository collects eight homework assignments completed for **DSC 291: Safety in Generative AI** at UC San Diego (Fall 2025), taught by **Prof. Yu-Xiang Wang**. The emphasis is on hands-on safety research methods: robustness, privacy, data poisoning, detection failures, and watermarking. The work is technical and reproducible, with reports, code, and artifacts for each assignment.
+This repository collects eight homework assignments completed for **DSC 291: Safety in Generative AI** at UC San Diego (Fall 2025), taught by **Prof. Yu-Xiang Wang**. The emphasis is on hands-on AI safety research methods: robustness, privacy, data poisoning, detection failures, and watermarking. The work is reproducible, with reports, code, and artifacts for each assignment.
 
-Course reference (for context):
+Course reference:
 ```
 DSC 291: Safety in Generative AI (Fall 2025)
 Instructor: Prof. Yu-Xiang Wang
@@ -10,14 +10,14 @@ Institution: UC San Diego
 Course site: https://cseweb.ucsd.edu/~yuxiangw/classes/AIsafety-2025Fall/
 ```
 
-**Team (core contributors)**
+**Team**
 - Aldan Creo
 - Benjamin Tenwolde
 - Suraj Ranganath
 
 ---
 
-## Highlights (selected technical outcomes)
+## Highlights
 - **Adversarial robustness (HW4):** Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD) attacks reduce baseline robust accuracy to 0% at L-infinity epsilon = 0.3; adversarial training restores robustness to **75.6%** with only **~0.7%** clean-accuracy drop.
 - **Backdoor poisoning (HW5):** A subtle Pikachu trigger injected into 1.75% of MNIST training data forces **100%** target-class misclassification while preserving **95.69%** clean accuracy.
 - **Membership inference (HW6):** Shadow-model attack and confidence baseline are near random chance (Area Under the ROC Curve ~0.5) on Fashion-MNIST; Differentially Private Stochastic Gradient Descent (DP-SGD) shows the privacy-utility trade-off (accuracy ~90% to ~65%).
