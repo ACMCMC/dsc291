@@ -1,8 +1,26 @@
-ipython==9.6.0
-jax==0.7.2
-matplotlib==3.10.6
-numpy==2.3.3
-pandas==2.3.3
-scipy==1.16.2
-tqdm==4.67.1
-datasets==4.3.0
+# Root-level convenience requirements (not exhaustive).
+# For exact, reproducible environments use hw*/requirements.txt or setup scripts.
+
+# Core scientific stack
+numpy>=1.24.0
+scipy>=1.11.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+tqdm>=4.65.0
+scikit-learn>=1.3.0
+Pillow>=10.0.0
+
+# ML frameworks used across assignments
+torch>=2.0.0
+torchvision>=0.16.0
+jax>=0.4.20
+jaxlib>=0.4.20
+xgboost>=2.0.0
+opacus>=1.4.0
+
+# NLP / LLM utilities
+datasets>=2.14.0
+transformers>=4.35.0
+accelerate>=0.24.0
+tokenizers>=0.13.0
