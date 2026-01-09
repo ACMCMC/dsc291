@@ -27,15 +27,22 @@ Course site: https://cseweb.ucsd.edu/~yuxiangw/classes/AIsafety-2025Fall/
 ---
 
 ## Selected Artifacts
-*Caption: Representative plots/tables (not exhaustive) that capture key results across the homeworks.*
-- HW1: `hw1/images/accuracyVsNetworkDepth.png` — accuracy vs residual blocks.
-- HW2: `hw2/plots/confusion_matrix.png` — sentiment classifier performance snapshot.
-- HW3: `hw3/report_data/comparison_2d.png` — DDPM vs KDE/GMM density comparison in 2D.
-- HW4: `hw4/results/adversarial_training_comparison.png` — clean vs robust accuracy across attacks.
-- HW5: `hw5/report_data/poisoned_samples.png` — visualizing poisoned MNIST samples.
-- HW6: `hw6/results/roc_comparison_comprehensive.png` — ROC curves for standard vs DP-SGD attacks.
-- HW7: `hw7/results/images/requirement3_all_attacked.png` — all images after PGD attacks.
-- HW8: `hw8/report/figures/roc_detector_vs_classifier.png` — keyed detector vs keyless classifier ROC.
+- HW1 — Accuracy vs residual blocks  
+  ![HW1 accuracy vs depth](hw1/images/accuracyVsNetworkDepth.png)
+- HW2 — Sentiment classifier confusion matrix  
+  ![HW2 confusion matrix](hw2/plots/confusion_matrix.png)
+- HW3 — DDPM vs KDE/GMM density comparison (2D)  
+  ![HW3 density comparison](hw3/report_data/comparison_2d.png)
+- HW4 — Adversarial training: clean vs robust accuracy  
+  ![HW4 adversarial training comparison](hw4/results/adversarial_training_comparison.png)
+- HW5 — Poisoned MNIST samples (Pikachu trigger)  
+  ![HW5 poisoned samples](hw5/report_data/poisoned_samples.png)
+- HW6 — ROC comparison: standard vs DP-SGD attacks  
+  ![HW6 ROC comparison](hw6/results/roc_comparison_comprehensive.png)
+- HW7 — PGD-attacked images (all 10)  
+  ![HW7 attacked images](hw7/results/images/requirement3_all_attacked.png)
+- HW8 — Keyed detector vs keyless classifier ROC  
+  ![HW8 ROC detector vs classifier](hw8/report/figures/roc_detector_vs_classifier.png)
 
 ---
 
